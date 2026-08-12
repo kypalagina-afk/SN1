@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#182c68">
+  <title>Школа Небес — Путь Вики</title>
+  <link rel="stylesheet" href="styles/site.css">
+  <script src="data/story-scenes.js"></script>
+  <script src="data/characters.js"></script>
+  <script src="data/achievements.js"></script>
+  <script src="shared/state.js"></script>
+  <script src="shared/viki-renderer.js"></script>
+  <script src="shared/site.js" defer></script>
+  <script src="shared/audio.js" data-track="main" data-audio-root="audio/music/" defer></script>
+</head>
+<body>
+  <div class="sky-atmosphere" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+
+  <main id="app">
+    <section id="screen-start" class="screen screen--start is-active" data-screen="start">
+      <div class="start-clouds" aria-hidden="true"></div>
+      <article class="start-card celestial-card">
+        <div class="brand-sigil" aria-hidden="true"><span>✦</span></div>
+        <p class="kicker">История одной Непризнанной</p>
+        <h1><span>Школа Небес</span></h1>
+        <div class="title-divider" aria-hidden="true"><i></i><b>◆</b><i></i></div>
+        <p class="start-copy"><strong>В Школе Небес тебя знают как Непризнанную.</strong><br>Пока никто (даже ты сама) не знает, кем ты станешь.<br><br>Впереди три испытания.<br><strong>Выбирай внимательно: некоторые решения окажутся важнее, чем кажется.</strong></p>
+        <div class="start-actions">
+          <button class="celestial-button celestial-button--primary" type="button" data-action="start-story"><span>Начать историю</span></button>
+          <button id="continue-story" class="celestial-button" type="button" data-action="continue-story"><span>Продолжить</span><small id="continue-caption">Вернуться в Школу Небес</small></button>
+          <button class="celestial-button demo-start-button" type="button" data-action="start-demo"><span>Быстрое прохождение</span><small>Режим демонстрации проекта</small></button>
+        </div>
+      </article>
+    </section>
+
+    <section id="screen-hub" class="screen screen--hub" data-screen="hub" hidden>
+      <header class="site-header">
+        <button class="school-brand" type="button" data-action="home" aria-label="На стартовую страницу"><span class="school-brand__mark">✦</span><span>Школа Небес</span></button>
+        <div class="wallet-pill" aria-label="Кристаллы"><img src="games/lesson/assets/ui/crystal-gem-alpha-v1.png" alt=""><strong data-crystals>0</strong></div>
+      </header>
+
+      <div class="hub-layout">
+        <section class="hub-viki" aria-label="Текущий образ Вики">
+          <div class="halo halo--one" aria-hidden="true"></div><div class="halo halo--two" aria-hidden="true"></div>
+          <div id="hub-viki" class="viki-mount"></div>
+          <div class="viki-nameplate"><small>Непризнанная</small><strong>Вики</strong><span id="hub-look-name">Базовый образ</span></div>
+        </section>
+
+        <section class="hub-content">
+          <div class="hub-heading">
+            <div><p class="kicker">Твой путь начинается здесь</p><h2>Три испытания</h2></div>
+            <div class="story-progress" aria-label="Прогресс истории"><span>История</span><div id="story-diamonds"></div></div>
+          </div>
+
+          <div class="trial-grid">
+            <article class="trial-card trial-card--lesson" data-game-card="lesson">
+              <div class="trial-card__number">I</div><div class="trial-card__art">♜</div>
+              <p>Первое испытание</p><h3>Урок в Школе Небес</h3><span>Проверь знания и заработай первые кристаллы.</span>
+              <button type="button" data-launch-game="lesson">Начать урок</button>
+            </article>
+            <article class="trial-card trial-card--flight" data-game-card="flight">
+              <div class="trial-card__number">II</div><div class="trial-card__art">♢</div>
+              <p>Второе испытание</p><h3>Небесный полёт</h3><span>Подними Вики в небо и достигни врат.</span>
+              <button type="button" data-launch-game="flight">Начать полёт</button>
+            </article>
+            <article class="trial-card trial-card--malbonte" data-game-card="malbonte">
+              <div class="trial-card__number">III</div><div class="trial-card__art">♦</div>
+              <p>Третье испытание</p><h3>Испытание Мальбонте</h3><span>Направь энергию и пройди последнее испытание.</span>
+              <button type="button" data-launch-game="malbonte">Принять вызов</button>
+            </article>
+          </div>
+
+          <button id="story-continue" class="story-callout" type="button" data-action="advance-story">
+            <span class="story-callout__icon">✦</span><span><small>История ждёт</small><strong id="story-continue-title">Продолжить путь Вики</strong></span><b>→</b>
+          </button>
+
+          <nav class="hub-nav" aria-label="Разделы Школы Небес">
+            <button type="button" data-open-screen="wardrobe"><span>♕</span><strong>Гардероб Вики</strong><small>Образы и крылья</small></button>
+            <button type="button" data-open-screen="achievements"><span>♜</span><strong>Зал достижений</strong><small id="achievement-summary">0 из 12</small></button>
+            <button type="button" data-open-screen="errors"><span>▤</span><strong>Хранилище знаний</strong><small id="error-summary">Ошибок пока нет</small></button>
+            <button type="button" data-open-screen="fate"><span>◈</span><strong>Моя судьба</strong><small id="fate-summary">Ответ откроется в финале</small></button>
+          </nav>
+        </section>
+      </div>
+    </section>
+
+    <section id="screen-wardrobe" class="screen screen--system screen--wardrobe" data-screen="wardrobe" hidden>
+      <header class="site-header"><button class="back-pill" type="button" data-action="back-hub">← <span>В холл</span></button><h2>Гардероб Вики</h2><div class="wallet-pill"><img src="games/lesson/assets/ui/crystal-gem-alpha-v1.png" alt=""><strong data-crystals>0</strong></div></header>
+      <div class="wardrobe-layout">
+        <section class="wardrobe-stage"><div class="wardrobe-aura" aria-hidden="true"></div><div id="wardrobe-viki" class="viki-mount"></div><p id="wardrobe-caption">Базовый образ Вики</p></section>
+        <section class="wardrobe-panel celestial-card">
+          <p class="kicker">Комната Вики</p><h1>Создай свой образ</h1><p class="section-lead">Образ уже включает платье, причёску и обувь. Крылья выбираются отдельно.</p>
+          <div class="wardrobe-tabs" role="tablist"><button type="button" role="tab" data-wardrobe-tab="looks" aria-selected="true">Образы <span>5</span></button><button type="button" role="tab" data-wardrobe-tab="wings">Крылья <span>5</span></button></div>
+          <button id="base-look" class="base-look" type="button" data-action="equip-base"><span>✦</span><span><strong>Базовый образ</strong><small>Белое сатиновое платье · пучок · серые крылья</small></span></button>
+          <div id="wardrobe-items" class="wardrobe-items"></div>
+          <p id="equipped-summary" class="equipped-summary"></p>
+        </section>
+      </div>
+    </section>
+
+    <section id="screen-achievements" class="screen screen--system screen--achievements" data-screen="achievements" hidden>
+      <header class="site-header"><button class="back-pill" type="button" data-action="back-hub">← <span>В холл</span></button><h2>Зал достижений</h2><div class="wallet-pill"><img src="games/lesson/assets/ui/crystal-gem-alpha-v1.png" alt=""><strong data-crystals>0</strong></div></header>
+      <article class="system-panel celestial-card"><p class="kicker">Твоя небесная летопись</p><div class="system-title-row"><h1>Достижения</h1><strong id="achievement-count">0 / 12</strong></div><div id="achievement-grid" class="achievement-grid"></div></article>
+    </section>
+
+    <section id="screen-errors" class="screen screen--system screen--errors" data-screen="errors" hidden>
+      <header class="site-header"><button class="back-pill" type="button" data-action="back-hub">← <span>В холл</span></button><h2>Хранилище знаний</h2><div class="wallet-pill"><img src="games/lesson/assets/ui/crystal-gem-alpha-v1.png" alt=""><strong data-crystals>0</strong></div></header>
+      <article class="system-panel celestial-card"><p class="kicker">Слова, к которым стоит вернуться</p><div class="system-title-row"><div><h1>Хранилище знаний</h1><p>Все ошибки сохраняются, даже если правильный ответ найден после объяснения.</p></div><strong id="error-count">0</strong></div><div id="error-tabs" class="error-tabs"></div><div id="error-list" class="error-list"></div></article>
+    </section>
+
+    <section id="screen-fate" class="screen screen--system screen--fate" data-screen="fate" hidden>
+      <header class="site-header"><button class="back-pill" type="button" data-action="back-hub">← <span>В холл</span></button><h2>Моя судьба</h2><div class="wallet-pill"><img src="games/lesson/assets/ui/crystal-gem-alpha-v1.png" alt=""><strong data-crystals>0</strong></div></header>
+      <article class="system-panel celestial-card fate-panel"><p class="kicker">Решения формируют сущность Вики</p><h1 id="fate-title">Судьба ещё пишется</h1><p id="fate-copy">Ответ откроется после последнего испытания. Здесь нет шкалы и подсказок — только последствия твоих решений.</p><div id="fate-cards" class="fate-cards"></div><button id="new-fate" class="celestial-button" type="button" data-action="new-fate">Начать новую судьбу</button></article>
+    </section>
+
+    <section id="screen-story" class="screen screen--story" data-screen="story" hidden>
+      <div id="story-background" class="story-background"></div>
+      <div id="story-cast" class="story-cast"><div id="story-viki"></div><div id="story-partners"></div></div>
+      <div class="story-chapter"><small>История Вики</small><strong id="story-scene-title">Первый выбор</strong></div>
+      <button class="story-school-button" type="button" data-action="back-hub">← В Школу Небес</button>
+      <div id="choice-toast" class="choice-toast" aria-live="polite"></div>
+      <article id="dialogue-box" class="dialogue-box">
+        <p id="dialogue-speaker" class="dialogue-speaker"></p><p id="dialogue-text" class="dialogue-text"></p>
+        <div id="dialogue-choices" class="dialogue-choices"></div>
+        <button id="story-skip-choice" class="demo-skip-button" type="button" data-action="skip-to-choice" hidden>⏩ К выбору</button>
+        <button id="dialogue-next" class="dialogue-next" type="button" data-action="dialogue-next"><span>Далее</span><b>›</b></button>
+      </article>
+    </section>
+
+    <section id="screen-final" class="screen screen--final" data-screen="final" hidden>
+      <div class="final-vignette" aria-hidden="true"></div><div id="final-particles" class="final-particles" aria-hidden="true"></div>
+      <div id="final-cast" class="final-cast"><div id="final-story-viki"></div><img id="final-rebecca" src="assets/characters/rebecca.png" alt="Ребекка"><div id="final-guests"></div><img id="final-viki" alt="Вики после раскрытия сущности"></div>
+      <article id="final-dialogue" class="final-dialogue dialogue-box"><p id="final-speaker" class="dialogue-speaker">Ребекка</p><p id="final-text" class="dialogue-text"></p><button id="final-next" class="dialogue-next" type="button" data-action="final-next"><span>Далее</span><b>›</b></button></article>
+      <div id="final-title-card" class="final-title-card" hidden><p>Твой путь раскрыт</p><h1 id="final-path-title"></h1><button class="celestial-button celestial-button--primary" type="button" data-action="finish-final">Вернуться в Школу Небес</button></div>
+      <div id="final-flash" class="final-flash" aria-hidden="true"></div>
+    </section>
+  </main>
+
+  <dialog id="purchase-dialog" class="site-dialog"><form method="dialog"><button class="dialog-close" value="cancel" aria-label="Закрыть">×</button><p class="kicker">Подтверждение покупки</p><img id="purchase-preview" alt=""><h2 id="purchase-name"></h2><p>Добавить этот предмет в гардероб Вики?</p><div class="dialog-price"><img src="games/lesson/assets/ui/crystal-gem-alpha-v1.png" alt=""><strong id="purchase-price">0</strong></div><div class="dialog-actions"><button class="celestial-button" value="cancel">Отмена</button><button id="confirm-purchase" class="celestial-button celestial-button--primary" type="button">Купить</button></div></form></dialog>
+  <dialog id="reset-dialog" class="site-dialog"><form method="dialog"><button class="dialog-close" value="cancel" aria-label="Закрыть">×</button><p id="reset-kicker" class="kicker">Новая игра</p><h2 id="reset-title">Начать всё заново?</h2><p id="reset-copy">Сюжет, испытания, достижения, ошибки и гардероб будут сброшены. Кристаллы сохранятся, а Вики вернётся к базовому образу.</p><div class="dialog-actions"><button class="celestial-button" value="cancel">Отмена</button><button id="confirm-reset" class="celestial-button celestial-button--primary" type="button">Начать</button></div></form></dialog>
+  <div id="site-toast" class="site-toast" hidden aria-live="polite"></div>
+  <div id="achievement-unlock" class="achievement-unlock" hidden role="status" aria-live="assertive"><div class="achievement-unlock__rays"></div><article><p>Новое достижение</p><img id="achievement-unlock-icon" alt=""><h2 id="achievement-unlock-name"></h2><span>Добавлено в небесную летопись</span></article></div>
+</body>
+</html>
