@@ -250,7 +250,9 @@
     wings: readPreference("wardrobe.viki.wings") || "silver-angel",
     customized: readPreference("wardrobe.viki.customized") === "yes",
     wingsSelected: readPreference("wardrobe.viki.wings-selected") === "yes",
-    crystals: Number.parseInt(readPreference("wardrobe.viki.crystals") || "0", 10) || 0,
+    crystals: siteMode
+      ? Math.max(demoMode ? 999 : 0, Number(window.HeavenBridge?.getCrystals?.()) || 0)
+      : Number.parseInt(readPreference("wardrobe.viki.crystals") || "0", 10) || 0,
   };
 
   const ownedWardrobe = {
@@ -312,7 +314,7 @@
 
   function updateCrystalBalance() {
     crystalDisplays.forEach((display) => {
-      display.textContent = String(preferences.crystals);
+      display.textContent = demoMode ? "999+" : String(preferences.crystals);
     });
   }
 
@@ -442,7 +444,7 @@
       return;
     }
 
-    preferences.crystals -= item.price;
+    if (!demoMode) preferences.crystals -= item.price;
     ownedWardrobe[category].add(item.id);
     saveOwnedWardrobe(category);
     savePreference("wardrobe.viki.crystals", String(preferences.crystals));

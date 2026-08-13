@@ -214,16 +214,17 @@
   }
 
   function getWallet() {
+    if (siteMode) return Math.max(demoMode ? 999 : 0, Number(window.HeavenBridge?.getCrystals?.()) || 0);
     const stored = Number.parseInt(localStorage.getItem(STORAGE.wallet) || "", 10);
     return Number.isFinite(stored) && stored >= 0 ? stored : CONFIG.defaultWallet;
   }
 
   function setWallet(value, delta = 0) {
-    const safeValue = Math.max(0, Math.round(value));
+    const safeValue = Math.max(demoMode ? 999 : 0, Math.round(value));
     localStorage.setItem(STORAGE.wallet, String(safeValue));
     window.HeavenBridge?.setCrystals(safeValue);
     if (state) state.wallet = safeValue;
-    elements.crystalBalance.textContent = String(safeValue);
+    elements.crystalBalance.textContent = demoMode ? "999+" : String(safeValue);
     window.dispatchEvent(new CustomEvent("sn1:crystals", { detail: { value: safeValue, delta, source: "game3" } }));
   }
 
@@ -596,7 +597,7 @@
     elements.enemyHpText.textContent = `${Math.round(state.enemyHp)} / ${stage.hp}`;
     elements.enemyHpBar.style.width = `${clamp((state.enemyHp / stage.hp) * 100, 0, 100)}%`;
     elements.comboValue.textContent = String(state.combo);
-    elements.crystalBalance.textContent = String(state.wallet);
+    elements.crystalBalance.textContent = demoMode ? "999+" : String(state.wallet);
   }
 
   function playAttack(heroAttacks, finalHit, comboHit = false) {

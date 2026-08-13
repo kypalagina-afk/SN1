@@ -69,7 +69,9 @@
   function loadSave() {
     try {
       const parsed = JSON.parse(localStorage.getItem(CONFIG.storageKey));
-      return { ...defaultSave(), ...(parsed && typeof parsed === "object" ? parsed : {}) };
+      const result = { ...defaultSave(), ...(parsed && typeof parsed === "object" ? parsed : {}) };
+      if (siteMode) result.crystals = Math.max(demoMode ? 999 : 0, Number(window.HeavenBridge?.getCrystals?.()) || 0);
+      return result;
     } catch { return defaultSave(); }
   }
 
@@ -533,7 +535,7 @@
     if (state.mode === "review") ui.progress.textContent = `${Math.max(1, state.reviewIndex)} / ${state.reviewSet.length}`;
     else ui.progress.textContent = state.currentIsReturn ? "Повтор" : `${Math.max(1, state.mainIndex)} / ${CONFIG.mainQuestionCount}`;
     ui.combo.textContent = `×${state.combo}`;
-    ui.crystals.textContent = String(saved.crystals);
+    ui.crystals.textContent = demoMode ? "999+" : String(saved.crystals);
     ui.hearts.innerHTML = Array.from({ length: CONFIG.startingLives }, (_, index) => {
       const full = index < state.lives;
       return `<img class="heart${full ? "" : " is-lost"}" src="../assets/heart-${full ? "full" : "empty"}.png" alt="${full ? "Полная" : "Потерянная"} жизнь">`;
@@ -632,7 +634,7 @@
     bindEvents();
     updateSoundButtons();
     updateReviewButtons();
-    ui.crystals.textContent = String(saved.crystals);
+    ui.crystals.textContent = demoMode ? "999+" : String(saved.crystals);
     try {
       // Банк встроен в комплект, чтобы index.html открывался двойным кликом.
       // fetch оставлен как запасной путь для дальнейшего серверного подключения.

@@ -4,6 +4,7 @@
   const STORAGE_KEY = "heaven.shared.v2";
   const DEMO_FLAG_KEY = "heaven.demo.active";
   const DEMO_STORAGE_KEY = "heaven.demo.shared.v1";
+  const DEMO_CRYSTALS = 999;
   const SCHEMA_VERSION = 2;
   const CHOICE_KEYS = ["mimi", "dino", "adi_sami", "lucifer", "osti", "rebecca", "malbonte"];
   const SCENE_TO_CHOICE = {
@@ -150,13 +151,14 @@
   let demoActive = readSession(DEMO_FLAG_KEY) === "1";
   const demoSeed = () => {
     const state = defaults();
-    state.crystals = 999;
+    state.crystals = DEMO_CRYSTALS;
     state.meta.legacyMigrated = true;
     return state;
   };
   let current = demoActive
     ? mergeState(safeParse(readSession(DEMO_STORAGE_KEY), demoSeed()))
     : migrateLegacy(mergeState(safeParse(readLocal(STORAGE_KEY))));
+  if (demoActive) current.crystals = Math.max(DEMO_CRYSTALS, current.crystals);
 
   function calculatePath(story) {
     if (story.angelPoints + story.demonPoints !== 7) return null;
@@ -190,6 +192,7 @@
   function persist(next, source = "site") {
     const before = new Set(current?.achievements?.unlocked || []);
     current = evaluateAchievements(mergeState(next));
+    if (demoActive) current.crystals = Math.max(DEMO_CRYSTALS, current.crystals);
     const newlyUnlocked = current.achievements.unlocked.filter((id) => !before.has(id));
     current.meta.updatedAt = new Date().toISOString();
     if (demoActive) writeSession(DEMO_STORAGE_KEY, JSON.stringify(current));

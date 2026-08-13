@@ -138,7 +138,7 @@
 
   function updateWallets() {
     const value = stateApi.get().crystals;
-    $$('[data-crystals]').forEach((node) => { node.textContent = String(value); });
+    $$('[data-crystals]').forEach((node) => { node.textContent = isDemo() ? "999+" : String(value); });
   }
 
   function lookLabel(state) {

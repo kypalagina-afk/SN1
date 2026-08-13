@@ -427,23 +427,44 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}.screen{height:10
 }
 .hub-nav button::before{content:"◆";display:block;margin:-30px auto 2px;color:#8ee6ff;text-shadow:0 0 12px #7bdfff;font-size:1rem}
 
-/* Achievement gallery: all twelve cards fit inside the illustrated safe area. */
-.screen--achievements .system-panel{padding:240px 78px 82px}
+/* Achievement gallery: the heading stays fixed while the cards scroll inside
+   the calm inner field, above the frame's large lower ornament. */
+.screen--achievements .system-panel{
+  display:flex;
+  flex-direction:column;
+  padding:240px 78px 150px;
+}
+.screen--achievements .system-panel>.kicker,
+.screen--achievements .system-title-row{flex:0 0 auto}
 .screen--achievements .system-title-row{margin-bottom:12px}
 .screen--achievements .achievement-grid{
-  height:auto;
-  max-height:none;
+  width:100%;
+  height:min(390px,calc(100dvh - 500px));
+  min-height:210px;
+  max-height:390px;
   grid-template-columns:repeat(4,minmax(0,1fr));
-  grid-template-rows:repeat(3,168px);
+  grid-auto-rows:168px;
   align-content:start;
   gap:10px;
-  overflow:hidden;
-  padding:0;
+  overflow-x:hidden;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  scrollbar-gutter:stable;
+  padding:0 12px 14px 0;
+  scrollbar-width:thin;
+  scrollbar-color:#e7c86f rgba(7,20,55,.5);
 }
+.screen--achievements .achievement-grid::-webkit-scrollbar{width:9px}
+.screen--achievements .achievement-grid::-webkit-scrollbar-track{border-radius:999px;background:rgba(7,20,55,.5)}
+.screen--achievements .achievement-grid::-webkit-scrollbar-thumb{border:2px solid rgba(7,20,55,.65);border-radius:999px;background:linear-gradient(#fff0a8,#b67a23)}
 .screen--achievements .achievement-card{min-height:0;padding:8px 8px 7px;border-radius:18px}
 .screen--achievements .achievement-card img{width:70px;height:70px}
 .screen--achievements .achievement-card h3{margin:2px 0;font-size:.95rem;line-height:1.05}
 .screen--achievements .achievement-card p{font-size:.68rem;line-height:1.18}
+@media(max-width:720px){
+  .screen--achievements .system-panel{padding:150px 45px 92px}
+  .screen--achievements .achievement-grid{height:calc(100dvh - 365px);max-height:none;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:178px}
+}
 
 /* Fate title stays below the top crystal and never collides with the frame. */
 .fate-panel>.kicker{display:none}
@@ -493,4 +514,4 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}.screen{height:10
 .start-card .start-actions .celestial-button{min-height:44px;padding-block:6px}
 .demo-skip-button{position:absolute;right:235px;bottom:35px;padding:9px 18px;border:1px solid #efd27c;border-radius:999px;color:#fff4c7;background:#122c68dc;cursor:pointer;font-weight:700}
 .demo-skip-button[hidden]{display:none}
-.is-demo::after{content:"ДЕМО";position:fixed;z-index:19000;right:78px;top:22px;padding:5px 12px;border:1px solid #efd27c;border-radius:999px;color:#fff1b8;background:#101d4ddd;font:700 11px/1.2 Arial,sans-serif;letter-spacing:.14em;pointer-events:none}
+.is-demo::after{content:"ДЕМО";position:fixed;z-index:19000;right:22px;top:88px;padding:5px 12px;border:1px solid #efd27c;border-radius:999px;color:#fff1b8;background:#101d4ddd;font:700 11px/1.2 Arial,sans-serif;letter-spacing:.14em;pointer-events:none}

@@ -56,7 +56,8 @@
     syncIntoLegacy,
     getCrystals: () => stateApi?.get().crystals ?? 0,
     setCrystals(value) {
-      const state = stateApi?.setCrystals(value, `game:${gameId}`);
+      const safeValue = stateApi?.isDemo?.() ? Math.max(999, Number(value) || 0) : value;
+      const state = stateApi?.setCrystals(safeValue, `game:${gameId}`);
       syncIntoLegacy();
       return state;
     },
