@@ -1,0 +1,21 @@
+.battle-atmosphere{z-index:-1;background:linear-gradient(180deg,#020616aa 0,transparent 38%,#03051991 100%);pointer-events:none}
+.battle-hud{position:absolute;z-index:20;top:8px;left:12px;right:12px;display:grid;grid-template-columns:minmax(360px,1fr) minmax(390px,.84fr) minmax(360px,1fr);gap:14px;align-items:start}
+.status-card,.battle-title{height:126px;border:0;background:url("../assets/production/ui-hud-frame.png") center/100% 100% no-repeat;filter:drop-shadow(0 7px 12px #0009)}
+.status-card{display:flex;align-items:center;gap:15px;padding:27px 58px 24px}
+.status-card--enemy{text-align:right}.status-card--enemy .status-copy{order:0}.status-card--enemy .status-avatar-wrap{order:1}
+.status-avatar,.status-avatar-wrap{flex:none;width:70px;height:70px;border-radius:50%}
+.status-avatar{object-fit:cover;object-position:top;border:2px solid #e6c75d;background:#080d2a;box-shadow:0 0 0 3px #17266a,0 0 18px #8b5dff66}
+.status-copy{flex:1;min-width:0}
+.status-name-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:7px;line-height:1}.status-name-row strong{overflow:hidden;font-size:clamp(19px,1.55vw,26px);white-space:nowrap;text-overflow:ellipsis}.status-name-row span{flex:none;color:#dedcf0;font:700 14px Arial,sans-serif}
+.status-card--enemy .status-name-row{flex-direction:row-reverse}
+.health-track{height:14px;padding:2px;border:1px solid #cfb95f;border-radius:999px;background:#050a22;box-shadow:inset 0 2px 7px #000}
+.health-fill{display:block;height:100%;width:100%;border-radius:inherit;transition:width .6s ease;box-shadow:0 0 13px currentColor}
+.health-fill--hero{color:#ff5bac;background:linear-gradient(90deg,#c81368,#ff68b4,#ffabc9)}
+.health-fill--enemy{color:#ab68ff;background:linear-gradient(90deg,#7021de,#bd5fff,#efaeff)}
+.enemy-caption{margin-top:5px;color:#b9b5cc;font:12px Arial,sans-serif}
+.battle-title{padding:30px 58px 22px;text-align:center}.battle-title p{margin:0;color:#fff0af;font-size:clamp(19px,1.55vw,25px);font-weight:700;line-height:1}.battle-title strong{display:block;margin-top:5px;font:700 15px/1 Arial,sans-serif;letter-spacing:.07em;text-transform:uppercase}.battle-title span{display:block;margin-top:6px;color:#cfc9df;font-size:13px;line-height:1}
+.battle-meta{position:absolute;z-index:21;top:142px;left:50%;right:24px;pointer-events:none}
+.combo-rune{position:absolute;left:0;transform:translateX(-50%);display:grid;place-content:center;width:105px;height:105px;border:2px solid var(--gold);border-radius:50%;text-align:center;background:radial-gradient(circle at 38% 32%,#603c92,#15194d 68%);box-shadow:0 0 0 5px #171a50aa,0 8px 22px #0009;transition:.25s}.combo-rune span{font-size:14px}.combo-rune strong{font-size:39px;line-height:1}.combo-rune.combo-medallion--charged{animation:comboMedallion 1s ease;box-shadow:0 0 0 5px #171a50aa,0 0 28px #fff,0 0 65px #c65cff}
+.wallet{position:absolute;right:0;display:flex;align-items:center;gap:4px;height:64px;padding:7px 20px 7px 10px;border:1px solid var(--gold);border-radius:30px;background:#091443e8;box-shadow:0 8px 18px #0008}.wallet img{width:43px;height:48px;object-fit:contain;mix-blend-mode:screen}.wallet span{font-size:27px;font-weight:700}.wallet.is-rewarded{animation:walletReward .7s ease}
+@keyframes comboMedallion{0%,100%{transform:translateX(-50%) scale(1)}40%{transform:translateX(-50%) scale(1.24) rotate(-6deg)}65%{transform:translateX(-50%) scale(1.12) rotate(5deg)}}
+@keyframes walletReward{0%,100%{transform:scale(1)}40%{transform:scale(1.18);filter:brightness(1.6);box-shadow:0 0 28px #fff,0 0 55px #70dfff}}

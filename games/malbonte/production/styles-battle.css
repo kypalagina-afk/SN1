@@ -1,0 +1,38 @@
+.battle-stage{position:absolute;z-index:2;inset:122px 0 0;pointer-events:none}
+.combatant{position:absolute;bottom:-2%;transition:filter .35s,transform .35s,opacity .7s}
+.combatant img{display:block;width:100%;height:100%;object-fit:contain;object-position:bottom;animation:combatantIdle 4.8s ease-in-out infinite}.combatant--enemy img{animation-duration:4.1s;animation-direction:alternate-reverse}
+.combatant--hero{left:0;width:min(42vw,670px);height:78vh}.combatant--enemy{right:0;width:min(40vw,650px);height:75vh}
+.combatant.is-attacking{animation:attackLunge .65s ease}.combatant--enemy.is-attacking{animation-name:attackLungeEnemy}.combatant.is-hit{filter:brightness(1.8) saturate(.7);animation:hitShake .45s linear}.combatant.is-defeated{opacity:.52;filter:grayscale(.3) brightness(.6);transform:translateY(24px)}
+.question-zone{position:absolute;z-index:10;left:50%;bottom:.6vh;width:min(1260px,74vw);transform:translateX(-50%)}
+.question-zone.is-entering{animation:questionEnter .52s cubic-bezier(.18,.86,.22,1)}
+.question-panel{height:210px;padding:62px 116px 54px;border:0;background:url("../assets/production/ui-hud-frame.png") center/100% 100% no-repeat;filter:drop-shadow(0 15px 28px #000b);text-align:center}
+.question-prompt{margin:0;font-size:clamp(38px,3.3vw,58px);font-weight:700;line-height:1.02;letter-spacing:.018em;color:#fff9e5;text-shadow:0 2px 9px #000;white-space:nowrap}
+.question-instruction{margin:12px 0 0;color:#e2deec;font-size:19px;line-height:1.15}.question-feedback{height:0;margin:0;overflow:hidden}
+.seal-row{display:flex;justify-content:center;gap:clamp(24px,4vw,70px);margin-top:-46px}
+.seal-button{position:relative;width:138px;height:138px;padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer;transition:.2s;filter:drop-shadow(0 8px 11px #000b)}
+.seal-button:hover:not(:disabled),.seal-button:focus-visible{transform:translateY(-7px) scale(1.05);outline:0}.seal-button:disabled{cursor:default}
+.seal-art,.seal-art img,.seal-answer-glow{position:absolute;inset:0;width:100%;height:100%;border-radius:50%}.seal-art img{object-fit:contain;animation:sealSpin 11s linear infinite}.seal-button:nth-child(2) .seal-art img{animation-duration:14s;animation-direction:reverse}.seal-button:nth-child(3) .seal-art img{animation-duration:17s}.seal-letter{position:absolute;z-index:2;inset:0;display:grid;place-content:center;color:#fff9e6;font-size:53px;font-weight:700;text-shadow:0 2px 5px #000,0 0 9px #fff}
+.seal-answer-glow{opacity:0;background:radial-gradient(circle,#fff8 5%,#7b4cff66 42%,transparent 70%)}
+.seal-button.is-correct .seal-answer-glow{opacity:1;animation:pulse .75s infinite}.seal-button.is-wrong{filter:grayscale(.55) sepia(.2) drop-shadow(0 0 18px #ff326b);animation:hitShake .35s}
+.energy-projectile{position:absolute;z-index:12;display:none;transform-origin:center;pointer-events:none;filter:drop-shadow(0 0 11px #fff) saturate(1.18)}
+.energy-projectile.is-active{display:block}.energy-projectile img{display:block;width:100%;height:100%;object-fit:contain}
+.magic-impact{position:absolute;z-index:9;width:20px;height:20px;transform:translate(-50%,-50%) scale(0);border-radius:50%;background:#fff;box-shadow:0 0 20px 13px #d4bcff,0 0 70px 34px #6b55ff;opacity:0}.magic-impact.is-enemy{box-shadow:0 0 20px 13px #ffd0db,0 0 70px 34px #dc225f}.magic-impact.is-active{animation:impact .72s ease-out}
+.energy-particle{position:absolute;z-index:9;width:5px;height:5px;border-radius:50%;background:#fff;box-shadow:0 0 10px 3px #786cff;animation:particleFly .85s ease-out forwards}
+.combo-announcement{position:absolute;z-index:18;left:50%;top:22%;min-width:530px;padding:18px 40px;transform:translate(-50%,-50%) scale(.45);text-align:center;opacity:0;background:radial-gradient(ellipse,#151447cc 0,transparent 70%);text-shadow:0 3px 9px #000,0 0 8px #000,0 0 28px #7c5cff}.combo-announcement span,.combo-announcement strong{display:block}.combo-announcement span{color:#ffd86f;font:800 22px Arial,sans-serif;letter-spacing:.24em}.combo-announcement strong{margin-top:5px;color:#fff4c6;font-size:clamp(34px,4vw,62px);letter-spacing:.05em;-webkit-text-stroke:.5px #5a347f}.combo-announcement.is-active{animation:comboAnnouncement 1.8s cubic-bezier(.17,.88,.23,1)}
+.battle-screen.is-combo-burst{animation:battleBurst .65s ease}.battle-screen.is-combo-burst::after{content:"";position:absolute;z-index:17;inset:0;background:radial-gradient(circle at 50% 34%,#fff 0,#a98bff88 8%,transparent 34%);animation:screenFlash .7s ease-out;pointer-events:none}
+.battle-screen.is-impact{animation:impactShake .32s ease}
+.battle-screen.is-stage-entering .combatant--hero{animation:heroEntrance .9s cubic-bezier(.16,.86,.25,1)}.battle-screen.is-stage-entering .combatant--enemy{animation:enemyEntrance 1s cubic-bezier(.16,.86,.25,1)}
+.review-battle-exit{position:absolute;z-index:24;right:26px;bottom:20px}
+@keyframes attackLunge{50%{transform:translateX(38px) scale(1.02)}}@keyframes attackLungeEnemy{50%{transform:translateX(-38px) scale(1.02)}}
+@keyframes hitShake{0%,100%{translate:0}25%{translate:-10px}50%{translate:11px}75%{translate:-5px}}
+@keyframes impact{0%{opacity:0;transform:translate(-50%,-50%) scale(.2)}25%{opacity:1;transform:translate(-50%,-50%) scale(2.7)}100%{opacity:0;transform:translate(-50%,-50%) scale(6)}}
+@keyframes particleFly{to{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.1)}}
+@keyframes sealSpin{to{transform:rotate(360deg)}}
+@keyframes comboAnnouncement{0%{opacity:0;transform:translate(-50%,-50%) scale(.35)}12%,86%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-70%) scale(1.08)}}
+@keyframes battleBurst{0%,100%{translate:0}30%{translate:-7px 2px}48%{translate:8px -3px}70%{translate:-3px 1px}}
+@keyframes screenFlash{from{opacity:1}to{opacity:0}}
+@keyframes combatantIdle{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-5px) scale(1.008)}}
+@keyframes questionEnter{from{opacity:0;transform:translate(-50%,24px) scale(.96)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+@keyframes impactShake{0%,100%{translate:0}35%{translate:-3px 1px}65%{translate:3px -1px}}
+@keyframes heroEntrance{from{opacity:0;transform:translateX(-90px);filter:brightness(2)}to{opacity:1;transform:translateX(0);filter:brightness(1)}}
+@keyframes enemyEntrance{from{opacity:0;transform:translateX(100px);filter:brightness(.3) blur(4px)}to{opacity:1;transform:translateX(0);filter:brightness(1) blur(0)}}

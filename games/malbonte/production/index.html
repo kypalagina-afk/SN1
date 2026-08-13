@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#080b20">
+  <title>Испытание Мальбонте</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main id="game" class="game" aria-label="Игра «Испытание Мальбонте»">
+    <section id="loadingScreen" class="screen screen--active loading-screen" aria-live="polite">
+      <div class="loading-orbit" aria-hidden="true"><span></span><span></span><span></span></div>
+      <p id="loadingText">Собираем энергию…</p>
+    </section>
+
+    <section id="startScreen" class="screen start-screen" aria-labelledby="gameTitle">
+      <div class="scene-bg scene-bg--start"></div>
+      <div class="scene-vignette"></div>
+      <div class="start-content">
+        <p class="eyebrow">Задание 12 · школа ангелов и демонов</p>
+        <h1 id="gameTitle">Испытание<br><span>Мальбонте</span></h1>
+        <p class="start-lead">Почувствуй энергию, выбери верную печать и пройди три боя.</p>
+        <div class="start-rules" aria-label="Правила испытания">
+          <div class="rule-chip"><b>Верный ответ</b><span>Вики атакует</span></div>
+          <div class="rule-chip"><b>Ошибка</b><span>противник отвечает</span></div>
+          <div class="rule-chip"><b>Три боя</b><span>5 · 5 · 7 печатей</span></div>
+        </div>
+        <button id="startButton" class="game-button game-button--primary" type="button">Начать испытание</button>
+        <button id="startHomeButton" class="game-button game-button--compact" type="button">Вернуться в Школу Небес</button>
+        <p class="keyboard-hint">Можно отвечать клавишами 1, 2, 3</p>
+      </div>
+    </section>
+
+    <section id="dialogueScreen" class="screen dialogue-screen" aria-live="polite">
+      <div id="dialogueBackground" class="scene-bg scene-bg--battle"></div>
+      <div class="scene-vignette"></div>
+      <div class="dialogue-stage" aria-hidden="true">
+        <img id="dialogueViki" class="dialogue-character dialogue-character--viki" src="../assets/production/viki-v2.png" alt="">
+        <img id="dialogueMalbonte" class="dialogue-character dialogue-character--malbonte" src="../assets/incoming/Мальбонте.png" alt="">
+        <div id="dialogueHandGlow" class="hand-glow"></div>
+      </div>
+      <header class="chapter-plaque">
+        <span id="dialogueChapter">Перед испытанием</span>
+        <strong>Испытание Мальбонте</strong>
+      </header>
+      <div class="dialogue-panel panel-surface">
+        <p id="dialogueSpeaker" class="dialogue-speaker">Мальбонте</p>
+        <p id="dialogueText" class="dialogue-text"></p>
+        <div class="dialogue-progress" aria-hidden="true"><span id="dialogueProgress"></span></div>
+        <button id="dialogueNextButton" class="game-button game-button--compact" type="button">Далее</button>
+      </div>
+    </section>
+
+    <section id="transitionScreen" class="screen transition-screen" aria-live="assertive">
+      <div class="scene-bg scene-bg--final"></div>
+      <div class="transition-shadow"></div>
+      <div class="transition-particles" aria-hidden="true"></div>
+      <div class="transition-copy">
+        <p>Финальное испытание</p>
+        <h2>Субантра</h2>
+        <span></span>
+      </div>
+    </section>
+
+    <section id="battleScreen" class="screen battle-screen" aria-label="Бой">
+      <div id="battleBackground" class="scene-bg scene-bg--battle"></div>
+      <div class="battle-atmosphere"></div>
+
+      <header class="battle-hud">
+        <article class="status-card status-card--hero panel-surface">
+          <img class="status-avatar" src="../assets/production/viki-v2.png" alt="Вики">
+          <div class="status-copy">
+            <div class="status-name-row"><strong>Вики</strong><span id="heroHpText">100 / 100</span></div>
+            <div class="health-track"><span id="heroHpBar" class="health-fill health-fill--hero"></span></div>
+          </div>
+        </article>
+
+        <div class="battle-title panel-surface">
+          <p>Испытание Мальбонте</p>
+          <strong id="stageLabel">Первое испытание</strong>
+          <span id="turnCounter">Печать 1 из 5</span>
+        </div>
+
+        <article class="status-card status-card--enemy panel-surface">
+          <div class="status-copy">
+            <div class="status-name-row"><strong id="enemyName">Сирена</strong><span id="enemyHpText">600 / 600</span></div>
+            <div class="health-track"><span id="enemyHpBar" class="health-fill health-fill--enemy"></span></div>
+            <div class="enemy-caption">Сила противника</div>
+          </div>
+          <div class="status-avatar-wrap"><img id="enemyAvatar" class="status-avatar" src="../assets/production/siren-v2.png" alt="Сирена"></div>
+        </article>
+      </header>
+
+      <div class="battle-meta" aria-label="Комбо и кристаллы">
+        <div class="combo-rune"><span>Комбо</span><strong id="comboValue">0</strong></div>
+        <div class="wallet" aria-label="Кристаллы"><img src="../assets/production/crystal-v2-crop.png" alt=""><span id="crystalBalance">24</span></div>
+      </div>
+
+      <div class="battle-stage" aria-hidden="true">
+        <div id="heroFigure" class="combatant combatant--hero"><img src="../assets/production/viki-v2.png" alt=""></div>
+        <div id="enemyFigure" class="combatant combatant--enemy"><img id="enemyFigureImage" src="../assets/production/siren-v2.png" alt=""></div>
+        <div id="heroProjectile" class="energy-projectile energy-projectile--hero"><img src="../assets/production/energy-hero-v3-alpha.png" alt=""></div>
+        <div id="enemyProjectile" class="energy-projectile energy-projectile--enemy"><img src="../assets/production/energy-enemy-v3-alpha.png" alt=""></div>
+        <div id="magicImpact" class="magic-impact"></div>
+        <div id="energyParticles" class="energy-particles"></div>
+        <div id="comboAnnouncement" class="combo-announcement" aria-hidden="true"><span>КОМБО ×3</span><strong>НЕБЕСНЫЙ РАЗРЯД</strong></div>
+      </div>
+
+      <div class="question-zone">
+        <article class="question-panel panel-surface">
+          <p id="questionPrompt" class="question-prompt">наде_шься</p>
+          <p id="questionInstruction" class="question-instruction">Выбери правильную букву</p>
+          <p id="questionFeedback" class="question-feedback" aria-live="assertive"></p>
+        </article>
+        <div id="sealRow" class="seal-row" role="group" aria-label="Варианты ответа"></div>
+      </div>
+
+      <div id="explanationOverlay" class="explanation-overlay hidden" aria-live="assertive">
+        <p id="explanationKicker" class="eyebrow explanation-kicker">Разберём ошибку</p>
+        <article class="explanation-card">
+          <h2 id="explanationTitle">Верное написание</h2>
+          <div id="explanationWord" class="explanation-word"></div>
+          <p id="explanationRule" class="explanation-rule"></p>
+          <p id="explanationText" class="explanation-text"></p>
+          <button id="explanationContinue" class="game-button game-button--primary" type="button">Продолжить бой</button>
+        </article>
+      </div>
+
+      <button id="reviewBattleExit" class="review-battle-exit text-button hidden" type="button">Вернуться к результатам</button>
+      <button id="finishDemoButton" class="demo-finish-button hidden" type="button">Завершить испытание</button>
+    </section>
+
+    <section id="resultsScreen" class="screen results-screen" aria-live="polite">
+      <div id="resultsBackground" class="scene-bg scene-bg--final"></div>
+      <div class="scene-vignette"></div>
+      <article class="results-card panel-surface">
+        <p id="resultsEyebrow" class="eyebrow">Испытание завершено</p>
+        <h2 id="resultsTitle">Энергия подчиняется тебе</h2>
+        <p id="resultsSubtitle" class="results-subtitle">Точность стала силой.</p>
+        <div class="stats-grid">
+          <div class="stat"><strong id="correctStat">0</strong><span>верно</span></div>
+          <div class="stat"><strong id="mistakeStat">0</strong><span>ошибок</span></div>
+          <div class="stat"><strong id="comboStat">0</strong><span>лучшая серия</span></div>
+          <div class="stat"><strong id="hpStat">100</strong><span>HP осталось</span></div>
+          <div class="stat stat--crystal"><img src="../assets/production/crystal-v2-crop.png" alt=""><strong id="rewardStat">0</strong><span>кристаллов</span></div>
+        </div>
+        <section class="mistakes-summary">
+          <div class="section-heading"><h3>Слова для повторения</h3><span id="mistakeCountLabel">Нет ошибок</span></div>
+          <div id="mistakeList" class="mistake-list"></div>
+        </section>
+        <div class="results-actions">
+          <button id="reviewButton" class="game-button" type="button">Повторить ошибки</button>
+          <button id="replayButton" class="game-button game-button--primary" type="button">Пройти ещё раз</button>
+          <button id="homeButton" class="game-button game-button--compact game-button--home" type="button">Вернуться в Школу Небес</button>
+        </div>
+      </article>
+    </section>
+
+    <button id="soundButton" class="sound-button hidden" type="button" aria-pressed="true" aria-label="Выключить звук">♪</button>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </main>
+
+  <script src="question-bank.js"></script>
+  <script src="../../../shared/state.js"></script>
+  <script src="../../../shared/bridge.js" data-game="malbonte" data-hub="../../../index.html"></script>
+  <script src="game.js"></script>
+  <script src="../../../shared/audio.js" data-track="malbonte" data-audio-root="../../../audio/music/"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+@import url("styles-core.css");
+@import url("styles-start-dialogue.css");
+@import url("styles-hud.css");
+@import url("styles-battle.css");
+@import url("styles-overlays.css");
+@import url("styles-responsive.css");
+
+#startHomeButton{margin-top:12px}.heaven-audio{top:auto!important;bottom:18px}.battle-meta{right:74px}.start-content{padding-bottom:24px}
+.demo-finish-button{position:fixed;z-index:80;right:28px;bottom:28px;min-width:230px;padding:13px 24px;border:1px solid #efd27c;border-radius:999px;color:#fff5ca;background:linear-gradient(180deg,#5b327f,#25184e);box-shadow:0 10px 28px #030319bb,inset 0 1px #fff5;font:700 15px/1.2 Arial,sans-serif;cursor:pointer}.demo-finish-button.hidden{display:none}
