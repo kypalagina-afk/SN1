@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#172b58" />
+    <meta name="description" content="Небесный полёт — учебная игра по русскому языку." />
+    <title>Небесный полёт</title>
+    <link rel="stylesheet" href="game.css" />
+    <script src="questions-data.js"></script>
+    <script src="../../../shared/state.js" defer></script>
+    <script src="../../../shared/bridge.js" data-game="flight" data-hub="../../../index.html" defer></script>
+    <script src="game.js" defer></script>
+    <script src="../../../shared/audio.js" data-track="flight" data-audio-root="../../../audio/music/" defer></script>
+  </head>
+  <body>
+    <noscript><p class="noscript">Для игры необходимо включить JavaScript.</p></noscript>
+
+    <main id="app" class="app" aria-live="polite">
+      <section id="screen-start" class="screen screen--start is-active" aria-labelledby="start-title">
+        <div class="start-glow" aria-hidden="true"></div>
+        <article class="start-card ornate-panel">
+          <p class="eyebrow">Тренировка задания 10 ЕГЭ</p>
+          <h1 id="start-title">Небесный полёт</h1>
+          <p class="start-lead">Помоги Вики добраться до Небесных врат. Выбирай облако с верной буквой или знаком.</p>
+
+          <div class="start-rules">
+            <p><span>↕</span> Перемещайся стрелками, W/S, касанием или свайпом</p>
+            <p><span>☁</span> Сначала прочитай слово, затем выбери высоту</p>
+            <p><span>♥</span> У тебя пять жизней</p>
+          </div>
+
+          <fieldset class="speed-picker">
+            <legend>Скорость полёта</legend>
+            <div class="speed-options">
+              <button type="button" data-speed="calm"><strong>Спокойно</strong><small>Больше времени</small></button>
+              <button type="button" data-speed="normal" class="is-selected"><strong>Обычно</strong><small>Ровный темп</small></button>
+              <button type="button" data-speed="fast"><strong>Быстро</strong><small>Для уверенных</small></button>
+            </div>
+          </fieldset>
+
+          <button id="start-button" class="primary-button" type="button">В полёт</button>
+          <button id="start-review-button" class="text-button" type="button" hidden>Повторить мои ошибки</button>
+          <button id="start-home-button" class="text-button" type="button">Вернуться в Школу Небес</button>
+        </article>
+        <button class="audio-button audio-button--start" type="button" data-action="toggle-sound" aria-label="Выключить звуки" aria-pressed="true">♪</button>
+      </section>
+
+      <section id="screen-game" class="screen screen--game" hidden>
+        <div id="portal" class="portal" aria-hidden="true">
+          <img src="../assets/heavenly-gates-portal.png" alt="" />
+          <span>Финальный рывок</span>
+        </div>
+
+        <header class="hud">
+          <div class="hud-panel hud-panel--progress">
+            <small id="progress-label">Слово</small>
+            <strong id="progress">1 / 20</strong>
+          </div>
+          <div id="lives-panel" class="hud-panel hud-panel--lives">
+            <small>Жизни</small>
+            <div id="hearts" class="hearts" aria-label="Пять жизней"></div>
+          </div>
+          <div class="hud-panel hud-panel--combo">
+            <small>Серия</small>
+            <strong id="combo">×0</strong>
+          </div>
+          <div class="hud-panel hud-panel--crystals">
+            <img src="../../lesson/assets/ui/crystal-gem-alpha-v1.png" alt="" />
+            <strong id="crystals">0</strong>
+          </div>
+          <button class="audio-button" type="button" data-action="toggle-sound" aria-label="Выключить звуки" aria-pressed="true">♪</button>
+          <button id="pause-button" class="pause-button" type="button" aria-label="Поставить игру на паузу">
+            <span aria-hidden="true">Ⅱ</span><span>Пауза</span>
+          </button>
+        </header>
+
+        <div id="stage" class="stage">
+          <div class="sky-shimmer" aria-hidden="true"></div>
+          <div id="viki" class="viki" aria-label="Вики, средняя высота">
+            <img class="viki__wing viki__wing--far" src="../assets/viki-flight-wing-far.png" alt="" />
+            <img class="viki__body" src="../assets/viki-flight-base.png" alt="Вики летит" />
+            <img class="viki__wing viki__wing--near" src="../assets/viki-flight-wing-near.png" alt="" />
+          </div>
+
+          <div class="lane lane--top" data-lane="0" aria-label="Верхняя высота"></div>
+          <div class="lane lane--middle" data-lane="1" aria-label="Средняя высота"></div>
+          <div class="lane lane--bottom" data-lane="2" aria-label="Нижняя высота"></div>
+          <div id="cloud-layer" class="cloud-layer"></div>
+          <div id="effects" class="effects" aria-hidden="true"></div>
+          <button id="finish-demo-flight" class="demo-finish-button" type="button" hidden>Завершить испытание</button>
+
+          <div id="preread" class="preread" hidden>Приготовься…</div>
+          <div id="word-panel" class="word-panel">
+            <small>Вставь букву или знак</small>
+            <div id="word" class="word">пр_ехать</div>
+          </div>
+        </div>
+
+        <div id="pause-overlay" class="pause-overlay" hidden>
+          <article class="pause-card">
+            <p class="eyebrow">Полёт приостановлен</p>
+            <h2>Пауза</h2>
+            <p>Вики и облака подождут тебя.</p>
+            <button id="resume-button" class="primary-button" type="button">Продолжить</button>
+            <button id="pause-restart-button" class="secondary-button" type="button">Начать заново</button>
+            <button id="pause-home-button" class="text-button" type="button">Вернуться в Школу Небес</button>
+          </article>
+        </div>
+      </section>
+
+      <section id="screen-feedback" class="screen screen--overlay" hidden aria-labelledby="feedback-title">
+        <article class="feedback-card ornate-panel">
+          <p class="eyebrow">Разберём ошибку</p>
+          <h2 id="feedback-title">Правильный ответ</h2>
+          <div id="feedback-word" class="feedback-word"></div>
+          <p id="feedback-explanation" class="feedback-explanation"></p>
+          <p id="feedback-mnemonic" class="feedback-mnemonic" hidden></p>
+          <button id="next-button" class="primary-button" type="button">Дальше</button>
+        </article>
+      </section>
+
+      <section id="screen-end" class="screen screen--end" hidden aria-labelledby="end-title">
+        <article class="end-card ornate-panel">
+          <p id="end-kicker" class="eyebrow">Полёт завершён</p>
+          <h2 id="end-title">Небесные врата достигнуты</h2>
+          <p id="end-message" class="end-message"></p>
+
+          <div class="results-grid">
+            <div><strong id="result-score">0 / 20</strong><span>верно</span></div>
+            <div><strong id="result-lives">5</strong><span>жизней</span></div>
+            <div><strong id="result-combo">0</strong><span>лучшая серия</span></div>
+            <div><strong id="result-corrected">0</strong><span>ошибок исправлено</span></div>
+            <div><strong id="result-crystals">0</strong><span>кристаллов</span></div>
+          </div>
+
+          <div id="error-summary" class="error-summary" hidden>
+            <h3>Слова для повторения</h3>
+            <ul id="error-list"></ul>
+          </div>
+
+          <div class="end-actions">
+            <button id="again-button" class="primary-button" type="button">Пройти ещё раз</button>
+            <button id="review-button" class="secondary-button" type="button">Повторить ошибки</button>
+            <button id="home-button" class="text-button" type="button">Вернуться в Школу Небес</button>
+          </div>
+        </article>
+      </section>
+
+      <div id="toast" class="toast" hidden></div>
+      <div id="loading-error" class="fatal-error" hidden>
+        <h2>Не удалось загрузить задания</h2>
+        <p>Запустите игру через локальный веб-сервер и обновите страницу.</p>
+      </div>
+    </main>
+  </body>
+</html>
