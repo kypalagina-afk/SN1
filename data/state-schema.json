@@ -1,0 +1,79 @@
+{
+  "storageKey": "heaven.shared.v2",
+  "schemaVersion": 2,
+  "example": {
+    "crystals": 0,
+    "story": {
+      "angelPoints": 0,
+      "demonPoints": 0,
+      "choices": {
+        "mimi": null,
+        "dino": null,
+        "adi_sami": null,
+        "lucifer": null,
+        "osti": null,
+        "rebecca": null,
+        "malbonte": null
+      },
+      "choiceCount": 0,
+      "path": null,
+      "pathRevealed": false,
+      "discoveredPaths": [],
+      "finalSceneWatched": false
+    },
+    "games": {
+      "lesson": {
+        "unlocked": true,
+        "completed": false,
+        "perfectEver": false
+      },
+      "flight": {
+        "unlocked": false,
+        "completed": false,
+        "perfectEver": false
+      },
+      "malbonte": {
+        "unlocked": false,
+        "completed": false,
+        "perfectEver": false
+      }
+    },
+    "wardrobe": {
+      "unlocked": false,
+      "purchased": {
+        "hair": [],
+        "outfits": [],
+        "wings": []
+      },
+      "equipped": {
+        "hair": null,
+        "outfit": null,
+        "wings": null
+      },
+      "totalPurchased": 0
+    },
+    "achievements": {
+      "unlocked": []
+    },
+    "settings": {
+      "musicEnabled": true,
+      "musicVolume": 0.55,
+      "sfxEnabled": true,
+      "sfxVolume": 0.7
+    },
+    "ui": {
+      "lastScreen": "start"
+    }
+  },
+  "separateGameKeys": [
+    "heaven.lesson.v1",
+    "heaven.flight.v1",
+    "heaven.malbonte.v1"
+  ],
+  "pathCalculation": {
+    "angel": "angelPoints >= 5",
+    "demon": "demonPoints >= 5",
+    "balance": "only 4:3 or 3:4 after exactly 7 choices",
+    "validation": "angelPoints + demonPoints must equal 7 before final reveal"
+  }
+}

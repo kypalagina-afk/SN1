@@ -1,0 +1,34 @@
+﻿# Local browser profiles and QA artifacts
+.browser-profile*/
+tests/
+preview-*.png
+
+# Design sources, archives, and standalone prototypes
+*.zip
+games/flight/prototype/
+games/flight/reference/
+games/flight/docs/
+games/malbonte/preview/
+games/malbonte/docs/
+assets/ui-reference/
+
+# Lesson source asset library; production selections are force-added explicitly.
+games/lesson/assets/characters/viki/asset-package-v2/
+games/lesson/assets/characters/viki/generated/
+games/lesson/assets/characters/viki/hair/
+games/lesson/assets/characters/viki/outfits/
+games/lesson/assets/characters/viki/previews/
+games/lesson/assets/characters/viki/processed/
+games/lesson/assets/characters/viki/ready-looks/
+games/lesson/assets/characters/viki/wings/
+
+# Malbonte reference libraries; the production folders remain tracked.
+games/malbonte/assets/character_refs/
+games/malbonte/assets/reference/
+games/malbonte/assets/seal_refs/
+
+# OS/editor noise
+Thumbs.db
+.DS_Store
+*.tmp
+
