@@ -56,6 +56,9 @@
   const purchasePreview = document.querySelector("#purchase-preview");
   const purchaseName = document.querySelector("#purchase-name");
   const purchasePrice = document.querySelector("#purchase-price");
+  const lessonLoading = document.querySelector("#lesson-loading");
+  const lessonLoadingText = document.querySelector("#lesson-loading-text");
+  const lessonLoadingRetry = document.querySelector("#lesson-loading-retry");
 
   const wardrobe = {
     looks: [
@@ -192,7 +195,7 @@
     },
   ];
 
-  let currentScreen = "start";
+  let currentScreen = null;
   let toastTimer = 0;
   let wrongAttempt = false;
   let cardFinished = false;
@@ -271,6 +274,68 @@
     preferences.wingsSelected = false;
   }
 
+  if (!window.HeavenAssetLoader || !window.LESSON_ASSETS || !window.LESSON_ASSET_BUNDLES) {
+    lessonLoadingText.textContent = "Не удалось подключить загрузчик ресурсов.";
+    throw new Error("Lesson asset loader is unavailable");
+  }
+
+  const lessonBundles = window.LESSON_ASSET_BUNDLES;
+  const assetEntries = new Map(Object.values(window.LESSON_ASSETS).map((entry) => [entry.url, entry]));
+  let warmingBundle = null;
+  let retryResolver = null;
+
+  function showLoadingOverlay() {
+    lessonLoading.hidden = false;
+    lessonLoading.classList.add("screen--active");
+  }
+
+  function hideLoadingOverlay() {
+    lessonLoading.classList.remove("screen--active");
+    lessonLoading.hidden = true;
+    lessonLoadingRetry.hidden = true;
+  }
+
+  const loadingScreen = window.HeavenAssetLoader.createLoadingScreen({
+    element: lessonLoading,
+    textElement: lessonLoadingText,
+    show: showLoadingOverlay,
+    defaultText: "Собираем энергию…",
+  });
+  const assetLoader = window.HeavenAssetLoader.create({ bundles: lessonBundles, screen: loadingScreen });
+
+  lessonLoadingRetry.addEventListener("click", () => {
+    const resolve = retryResolver;
+    retryResolver = null;
+    lessonLoadingRetry.hidden = true;
+    resolve?.();
+  });
+
+  async function ensureLessonBundle(name) {
+    if (assetLoader.isReady(name)) return;
+    while (!assetLoader.isReady(name)) {
+      try {
+        await assetLoader.ensure(name, { message: "Собираем энергию…" });
+      } catch (error) {
+        console.error(error);
+        showLoadingOverlay();
+        lessonLoadingText.textContent = "Не удалось загрузить ресурсы. Проверь соединение и попробуй снова.";
+        lessonLoadingRetry.hidden = false;
+        await new Promise((resolve) => { retryResolver = resolve; });
+      }
+    }
+    hideLoadingOverlay();
+    if (warmingBundle === name) warmingBundle = null;
+  }
+
+  function warmNextLessonBundle(name) {
+    if (!name || assetLoader.isReady(name)) return;
+    if (warmingBundle && warmingBundle !== name) return;
+    warmingBundle = name;
+    assetLoader.warm(name).finally(() => {
+      if (warmingBundle === name) warmingBundle = null;
+    });
+  }
+
   let wardrobeTab = "looks";
 
   function selectedItem(category) {
@@ -278,28 +343,73 @@
     return wardrobe[category].find((item) => item.id === selectedId) || wardrobe[category][0];
   }
 
-  function updateViki() {
+  function currentVikiEntries() {
+    if (!preferences.customized) return [window.LESSON_ASSETS.baseViki];
+    const entries = [assetEntries.get(selectedItem("looks").src)];
+    if (preferences.wingsSelected) entries.push(assetEntries.get(selectedItem("wings").src));
+    return entries.filter(Boolean);
+  }
+
+  function vikiBundleName(prefix, coreBundle) {
+    const key = preferences.customized
+      ? `${preferences.look}-${preferences.wingsSelected ? preferences.wings : "no-wings"}`
+      : "base";
+    const name = `${prefix}-${key}`;
+    if (!lessonBundles[name]) lessonBundles[name] = [...lessonBundles[coreBundle], ...currentVikiEntries()];
+    return name;
+  }
+
+  function wardrobeBundleName(tab = wardrobeTab) {
+    const key = preferences.customized
+      ? `${preferences.look}-${preferences.wingsSelected ? preferences.wings : "no-wings"}`
+      : "base";
+    const name = `lesson-wardrobe-${tab}-${key}`;
+    if (!lessonBundles[name]) {
+      lessonBundles[name] = [
+        ...lessonBundles["lesson-wardrobe-core"],
+        ...lessonBundles[`lesson-wardrobe-${tab}`],
+        ...currentVikiEntries(),
+      ];
+    }
+    return name;
+  }
+
+  function bundleForScreen(name) {
+    return {
+      start: "lesson-start",
+      main: vikiBundleName("lesson-hall", "lesson-hall-core"),
+      intro: "lesson-intro",
+      classroom: vikiBundleName("lesson-classroom", "lesson-classroom-core"),
+      wardrobe: wardrobeBundleName(),
+      final: "lesson-final",
+      errors: "lesson-errors",
+    }[name];
+  }
+
+  function updateViki(scope = currentScreen ? screens.get(currentScreen) : null) {
     const look = selectedItem("looks");
     const wings = selectedItem("wings");
     const showBase = !preferences.customized;
     const showWings = !showBase && preferences.wingsSelected;
+    const inScope = (image) => image && (!scope || scope.contains(image));
 
-    [mainVikiBase, wardrobeVikiBase, lessonVikiBase].forEach((image) => {
-      if (!image) return;
+    [mainVikiBase, wardrobeVikiBase, lessonVikiBase].filter(inScope).forEach((image) => {
       image.hidden = !showBase;
+      if (showBase) image.src = window.LESSON_ASSETS.baseViki.url;
+      else image.removeAttribute("src");
     });
 
-    [mainVikiLook, wardrobeVikiLook, lessonVikiLook].forEach((image) => {
-      if (!image) return;
-      image.src = look.src;
+    [mainVikiLook, wardrobeVikiLook, lessonVikiLook].filter(inScope).forEach((image) => {
       image.alt = `Вики: ${look.name}`;
       image.hidden = showBase;
+      if (!showBase) image.src = look.src;
+      else image.removeAttribute("src");
     });
-    [mainVikiWings, wardrobeVikiWings, lessonVikiWings].forEach((image) => {
-      if (!image) return;
-      image.src = wings.src;
+    [mainVikiWings, wardrobeVikiWings, lessonVikiWings].filter(inScope).forEach((image) => {
       image.dataset.wingId = wings.id;
       image.hidden = !showWings;
+      if (showWings) image.src = wings.src;
+      else image.removeAttribute("src");
     });
 
     wardrobeCaption.textContent = showBase ? "Базовый образ Вики" : showWings ? `${look.name} · ${wings.name}` : look.name;
@@ -410,6 +520,7 @@
       preferences.wingsSelected = true;
       savePreference("wardrobe.viki.wings-selected", "yes");
     }
+    window.HeavenState?.equip?.(category, item.id);
     updateViki();
     renderWardrobe();
   }
@@ -444,11 +555,19 @@
       return;
     }
 
-    if (!demoMode) preferences.crystals -= item.price;
+    if (!demoMode) {
+      const purchase = window.HeavenState?.purchase?.(category, item.id, item.price);
+      if (purchase && !purchase.ok) {
+        closePurchaseDialog();
+        showToast(purchase.reason === "crystals" ? "Баланс изменился — кристаллов для покупки уже не хватает." : "Покупка не выполнена.");
+        return;
+      }
+      preferences.crystals = purchase?.state?.crystals ?? preferences.crystals - item.price;
+    }
     ownedWardrobe[category].add(item.id);
     saveOwnedWardrobe(category);
     savePreference("wardrobe.viki.crystals", String(preferences.crystals));
-    window.HeavenBridge?.setCrystals(preferences.crystals);
+    if (!window.HeavenState?.purchase) window.HeavenBridge?.setCrystals(preferences.crystals);
     updateCrystalBalance();
     closePurchaseDialog();
     equipWardrobeItem(category, item);
@@ -461,9 +580,48 @@
     preferences.wingsSelected = false;
     savePreference("wardrobe.viki.customized", "no");
     savePreference("wardrobe.viki.wings-selected", "no");
+    window.HeavenState?.equipBase?.();
     updateViki();
     renderWardrobe();
     showToast("Базовый образ Вики восстановлен.");
+  }
+
+  async function prepareScreen(name) {
+    const bundle = bundleForScreen(name);
+    if (bundle) await ensureLessonBundle(bundle);
+    const screen = screens.get(name);
+    if (!screen) return;
+    assetLoader.hydrate(screen);
+    if (["main", "wardrobe", "classroom"].includes(name)) updateViki(screen);
+    if (name === "wardrobe") {
+      assetLoader.hydrate(purchaseDialog);
+      renderWardrobe();
+    }
+    if (name === "errors") renderErrors();
+  }
+
+  async function openLessonScreen(name, { warm } = {}) {
+    await prepareScreen(name);
+    setScreen(name);
+    if (warm) warmNextLessonBundle(typeof warm === "function" ? warm() : warm);
+  }
+
+  async function openWardrobeTab(tab) {
+    wardrobeTab = tab;
+    await ensureLessonBundle(wardrobeBundleName(tab));
+    updateViki(screens.get("wardrobe"));
+    renderWardrobe();
+  }
+
+  async function revealInitialScreen(name, { warm } = {}) {
+    await prepareScreen(name);
+    const next = screens.get(name);
+    next.hidden = false;
+    next.classList.add("is-active");
+    currentScreen = name;
+    document.title = name === "start" ? "Гардероб" : `Гардероб — ${screenTitle(name)}`;
+    hideLoadingOverlay();
+    if (warm) warmNextLessonBundle(typeof warm === "function" ? warm() : warm);
   }
 
   function setScreen(name) {
@@ -606,7 +764,7 @@
     }
   }
 
-  function repeatErrors() {
+  async function repeatErrors() {
     const questions = errorRecords
       .filter((record) => record.needsReview !== false)
       .map((record) => ({
@@ -623,6 +781,7 @@
       showToast("Все воспоминания уже повторены.");
       return;
     }
+    await prepareScreen("classroom");
     startTrial(questions);
     setScreen("classroom");
   }
@@ -922,7 +1081,7 @@
     saveTrialProgress();
   }
 
-  function advanceTrial() {
+  async function advanceTrial() {
     if (!cardFinished) return;
     if (currentQuestionIndex < trialQuestions.length - 1) {
       currentQuestionIndex += 1;
@@ -941,6 +1100,7 @@
       });
       saveErrors();
       trialActive = false;
+      await prepareScreen("errors");
       renderErrors();
       showToast("Повторение завершено. Воспоминания стали яснее.");
       setScreen("errors");
@@ -954,6 +1114,7 @@
       window.HeavenBridge?.returnToHub({ checkpoint: "lesson-final" });
       return;
     }
+    await prepareScreen("final");
     showToast("Основные карточки пройдены. Впереди итоговое задание!");
     setScreen("final");
   }
@@ -1101,7 +1262,7 @@
     clearTrialProgress();
   }
 
-  function finishTrial() {
+  async function finishTrial() {
     trialActive = false;
     finalActive = false;
     clearTrialProgress();
@@ -1114,6 +1275,7 @@
       window.HeavenBridge?.returnToHub({ completed: true });
       return;
     }
+    await prepareScreen("main");
     showToast("Испытание полностью завершено!");
     setScreen("main");
     playVikiReaction("victory");
@@ -1132,7 +1294,7 @@
     window.HeavenBridge?.returnToHub({ completed: true });
   }
 
-  document.addEventListener("click", (event) => {
+  document.addEventListener("click", async (event) => {
     const errorFilterButton = event.target.closest("[data-error-filter]");
     if (errorFilterButton) {
       errorFilter = errorFilterButton.dataset.errorFilter;
@@ -1148,8 +1310,7 @@
 
     const wardrobeTabButton = event.target.closest("[data-wardrobe-tab]");
     if (wardrobeTabButton) {
-      wardrobeTab = wardrobeTabButton.dataset.wardrobeTab;
-      renderWardrobe();
+      await openWardrobeTab(wardrobeTabButton.dataset.wardrobeTab);
       return;
     }
 
@@ -1164,26 +1325,21 @@
 
     const action = control.dataset.action;
     const actions = {
-      "enter-school": () => setScreen("main"),
-      home: () => siteMode ? window.HeavenBridge?.returnToHub() : setScreen("start"),
-      "go-main": () => siteMode ? window.HeavenBridge?.returnToHub() : setScreen("main"),
-      "start-trial": () => setScreen("intro"),
-      "open-classroom": () => {
+      "enter-school": () => openLessonScreen("main"),
+      home: () => siteMode ? window.HeavenBridge?.returnToHub() : openLessonScreen("start"),
+      "go-main": () => siteMode ? window.HeavenBridge?.returnToHub() : openLessonScreen("main"),
+      "start-trial": () => openLessonScreen("intro", { warm: () => bundleForScreen("classroom") }),
+      "open-classroom": async () => {
+        await prepareScreen("classroom");
         startTrial();
         setScreen("classroom");
+        warmNextLessonBundle("lesson-final");
       },
       "finish-demo": demoMode ? finishDemoTrial : advanceTrial,
       "check-final": checkFinalExam,
       "finish-final": finishTrial,
-      "open-wardrobe": () => {
-        updateViki();
-        renderWardrobe();
-        setScreen("wardrobe");
-      },
-      "open-errors": () => {
-        renderErrors();
-        setScreen("errors");
-      },
+      "open-wardrobe": () => openLessonScreen("wardrobe"),
+      "open-errors": () => openLessonScreen("errors"),
       "repeat-errors": repeatErrors,
       "cancel-purchase": closePurchaseDialog,
       "confirm-purchase": confirmPurchase,
@@ -1194,13 +1350,17 @@
         updateSoundButton();
         showToast(preferences.soundEnabled ? "Звуки включены" : "Звуки выключены");
       },
-      continue: () => {
-        if (finalActive) setScreen("final");
-        else if (trialActive) setScreen("classroom");
+      continue: async () => {
+        if (finalActive) await openLessonScreen("final");
+        else if (trialActive) await openLessonScreen("classroom", { warm: "lesson-final" });
       },
     };
 
-    actions[action]?.();
+    try {
+      await actions[action]?.();
+    } catch (error) {
+      console.error(error);
+    }
   });
 
   document.addEventListener("change", (event) => {
@@ -1219,7 +1379,7 @@
       return;
     }
     if (event.key === "Escape" && currentScreen !== "start") {
-      setScreen("main");
+      openLessonScreen("main").catch(console.error);
     }
   });
 
@@ -1261,22 +1421,17 @@
     }));
   }
 
-  updateSoundButton();
-  updateCrystalBalance();
-  updateViki();
-  renderWardrobe();
-  renderErrors();
-  restoreTrialProgress();
+  async function boot() {
+    updateSoundButton();
+    updateCrystalBalance();
+    restoreTrialProgress();
 
-  if (previewPurchase) {
-    const previewCategory = wardrobe.looks.some((item) => item.id === previewPurchase) ? "looks" : "wings";
-    wardrobeTab = previewCategory;
-    renderWardrobe();
-    selectWardrobeItem(previewPurchase);
-    if (previewBuy === "confirm") confirmPurchase();
-  }
+    let initialScreen = "start";
+    if (previewScreen && screens.has(previewScreen) && previewScreen !== "start") initialScreen = previewScreen;
+    else if (siteMode) initialScreen = trialActive ? "classroom" : finalActive ? "final" : "intro";
 
-  if (previewScreen && screens.has(previewScreen) && previewScreen !== "start") {
+    await prepareScreen(initialScreen);
+
     if (previewScreen === "classroom") {
       startTrial();
       const question = trialQuestions[currentQuestionIndex];
@@ -1295,6 +1450,7 @@
         answerCard(question.correct, correctButton);
       }
     }
+
     if (previewScreen === "final") {
       trialActive = true;
       finalActive = true;
@@ -1313,21 +1469,35 @@
         checkFinalExam();
       }
       if (previewFinalState === "wrong") {
-        finalRowsElement.querySelectorAll("select").forEach((select) => {
-          select.value = "а";
-        });
+        finalRowsElement.querySelectorAll("select").forEach((select) => { select.value = "а"; });
         finalRowsElement.querySelector("[data-final-row-choice]").checked = true;
         updateFinalAvailability();
         checkFinalExam();
       }
     }
-    setScreen(previewScreen);
+
+    if (previewPurchase) {
+      const previewCategory = wardrobe.looks.some((item) => item.id === previewPurchase) ? "looks" : "wings";
+      wardrobeTab = previewCategory;
+      await prepareScreen("wardrobe");
+      selectWardrobeItem(previewPurchase);
+      if (previewBuy === "confirm") confirmPurchase();
+    }
+
+    const warm = initialScreen === "start"
+      ? () => bundleForScreen("main")
+      : initialScreen === "intro"
+        ? () => bundleForScreen("classroom")
+        : initialScreen === "classroom"
+          ? "lesson-final"
+          : null;
+    await revealInitialScreen(initialScreen, { warm });
   }
 
-  if (siteMode && !previewScreen) {
-    if (trialActive) setScreen("classroom");
-    else if (finalActive) setScreen("final");
-    else setScreen("intro");
-  }
+  boot().catch((error) => {
+    console.error(error);
+    showLoadingOverlay();
+    lessonLoadingText.textContent = `Не удалось запустить игру: ${error.message}`;
+  });
 
 })();

@@ -1,0 +1,6 @@
+.loading-screen{display:none;background:#050817;text-align:center;place-content:center;font:20px Arial,sans-serif}
+.loading-screen.screen--active{display:grid}
+.loading-orbit{position:relative;width:74px;height:74px;margin:0 auto 18px;border:1px solid #ac7aff;border-radius:50%;animation:spin 2.4s linear infinite}
+.loading-orbit span{position:absolute;width:9px;height:9px;border-radius:50%;background:#fff;box-shadow:0 0 18px #a97cff}
+.loading-orbit span:nth-child(1){top:-5px;left:32px}.loading-orbit span:nth-child(2){right:2px;bottom:9px}.loading-orbit span:nth-child(3){left:3px;bottom:9px}
+@keyframes spin{to{transform:rotate(360deg)}}

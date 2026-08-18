@@ -20,13 +20,7 @@ button{font:inherit}
 .game-button--primary{background:linear-gradient(135deg,#7549e6,#3444bd 55%,#172477)}
 .game-button--compact{min-width:180px;min-height:50px}
 .text-button{border:0;background:none;color:var(--ink);font-size:20px;text-decoration:underline;text-underline-offset:6px;cursor:pointer}
-.loading-screen{display:none;background:#050817;text-align:center;place-content:center;font:20px Arial,sans-serif}
-.loading-screen.screen--active{display:grid}
-.loading-orbit{position:relative;width:74px;height:74px;margin:0 auto 18px;border:1px solid #ac7aff;border-radius:50%;animation:spin 2.4s linear infinite}
-.loading-orbit span{position:absolute;width:9px;height:9px;border-radius:50%;background:#fff;box-shadow:0 0 18px #a97cff}
-.loading-orbit span:nth-child(1){top:-5px;left:32px}.loading-orbit span:nth-child(2){right:2px;bottom:9px}.loading-orbit span:nth-child(3){left:3px;bottom:9px}
 .sound-button{position:fixed;z-index:100;top:14px;left:14px;width:48px;height:48px;border:1px solid var(--gold);border-radius:50%;color:#fff;background:#0b1646dd;font-size:22px;cursor:pointer}
 .toast{position:fixed;z-index:120;left:50%;bottom:24px;transform:translate(-50%,30px);padding:12px 22px;border:1px solid #ffffff44;border-radius:20px;background:#080d2be8;opacity:0;pointer-events:none;transition:.25s}
 .toast.is-visible{opacity:1;transform:translate(-50%,0)}
-@keyframes spin{to{transform:rotate(360deg)}}
 @keyframes pulse{50%{transform:scale(1.08);filter:brightness(1.35)}}

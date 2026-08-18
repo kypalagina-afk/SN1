@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#080b20">
   <title>Испытание Мальбонте</title>
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="../../../shared/loading-screen.css">
 </head>
 <body>
   <main id="game" class="game" aria-label="Игра «Испытание Мальбонте»">
@@ -36,8 +37,8 @@
       <div id="dialogueBackground" class="scene-bg scene-bg--battle"></div>
       <div class="scene-vignette"></div>
       <div class="dialogue-stage" aria-hidden="true">
-        <img id="dialogueViki" class="dialogue-character dialogue-character--viki" src="../assets/production/viki-v2.png" alt="">
-        <img id="dialogueMalbonte" class="dialogue-character dialogue-character--malbonte" src="../assets/incoming/Мальбонте.png" alt="">
+        <img id="dialogueViki" class="dialogue-character dialogue-character--viki" data-asset-src="../assets/production/viki-v2.png" alt="">
+        <img id="dialogueMalbonte" class="dialogue-character dialogue-character--malbonte" data-asset-src="../assets/incoming/Мальбонте.png" alt="">
         <div id="dialogueHandGlow" class="hand-glow"></div>
       </div>
       <header class="chapter-plaque">
@@ -69,7 +70,7 @@
 
       <header class="battle-hud">
         <article class="status-card status-card--hero panel-surface">
-          <img class="status-avatar" src="../assets/production/viki-v2.png" alt="Вики">
+          <img class="status-avatar" data-asset-src="../assets/production/viki-v2.png" alt="Вики">
           <div class="status-copy">
             <div class="status-name-row"><strong>Вики</strong><span id="heroHpText">100 / 100</span></div>
             <div class="health-track"><span id="heroHpBar" class="health-fill health-fill--hero"></span></div>
@@ -88,20 +89,20 @@
             <div class="health-track"><span id="enemyHpBar" class="health-fill health-fill--enemy"></span></div>
             <div class="enemy-caption">Сила противника</div>
           </div>
-          <div class="status-avatar-wrap"><img id="enemyAvatar" class="status-avatar" src="../assets/production/siren-v2.png" alt="Сирена"></div>
+          <div class="status-avatar-wrap"><img id="enemyAvatar" class="status-avatar" data-asset-src="../assets/production/siren-v2.png" alt="Сирена"></div>
         </article>
       </header>
 
       <div class="battle-meta" aria-label="Комбо и кристаллы">
         <div class="combo-rune"><span>Комбо</span><strong id="comboValue">0</strong></div>
-        <div class="wallet" aria-label="Кристаллы"><img src="../assets/production/crystal-v2-crop.png" alt=""><span id="crystalBalance">24</span></div>
+        <div class="wallet" aria-label="Кристаллы"><img data-asset-src="../assets/production/crystal-v2-crop.png" alt=""><span id="crystalBalance">24</span></div>
       </div>
 
       <div class="battle-stage" aria-hidden="true">
-        <div id="heroFigure" class="combatant combatant--hero"><img src="../assets/production/viki-v2.png" alt=""></div>
-        <div id="enemyFigure" class="combatant combatant--enemy"><img id="enemyFigureImage" src="../assets/production/siren-v2.png" alt=""></div>
-        <div id="heroProjectile" class="energy-projectile energy-projectile--hero"><img src="../assets/production/energy-hero-v3-alpha.png" alt=""></div>
-        <div id="enemyProjectile" class="energy-projectile energy-projectile--enemy"><img src="../assets/production/energy-enemy-v3-alpha.png" alt=""></div>
+        <div id="heroFigure" class="combatant combatant--hero"><img data-asset-src="../assets/production/viki-v2.png" alt=""></div>
+        <div id="enemyFigure" class="combatant combatant--enemy"><img id="enemyFigureImage" data-asset-src="../assets/production/siren-v2.png" alt=""></div>
+        <div id="heroProjectile" class="energy-projectile energy-projectile--hero"><img data-asset-src="../assets/production/energy-hero-v3-alpha.png" alt=""></div>
+        <div id="enemyProjectile" class="energy-projectile energy-projectile--enemy"><img data-asset-src="../assets/production/energy-enemy-v3-alpha.png" alt=""></div>
         <div id="magicImpact" class="magic-impact"></div>
         <div id="energyParticles" class="energy-particles"></div>
         <div id="comboAnnouncement" class="combo-announcement" aria-hidden="true"><span>КОМБО ×3</span><strong>НЕБЕСНЫЙ РАЗРЯД</strong></div>
@@ -143,7 +144,7 @@
           <div class="stat"><strong id="mistakeStat">0</strong><span>ошибок</span></div>
           <div class="stat"><strong id="comboStat">0</strong><span>лучшая серия</span></div>
           <div class="stat"><strong id="hpStat">100</strong><span>HP осталось</span></div>
-          <div class="stat stat--crystal"><img src="../assets/production/crystal-v2-crop.png" alt=""><strong id="rewardStat">0</strong><span>кристаллов</span></div>
+          <div class="stat stat--crystal"><img data-asset-src="../assets/production/crystal-v2-crop.png" alt=""><strong id="rewardStat">0</strong><span>кристаллов</span></div>
         </div>
         <section class="mistakes-summary">
           <div class="section-heading"><h3>Слова для повторения</h3><span id="mistakeCountLabel">Нет ошибок</span></div>
@@ -161,6 +162,8 @@
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
   </main>
 
+  <script src="../../../shared/asset-loader.js"></script>
+  <script src="asset-manifest.js"></script>
   <script src="question-bank.js"></script>
   <script src="../../../shared/state.js"></script>
   <script src="../../../shared/bridge.js" data-game="malbonte" data-hub="../../../index.html"></script>

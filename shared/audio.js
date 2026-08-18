@@ -6,7 +6,7 @@
   const files = { main:"music-main.mp3", dialogues:"music-dialogues.mp3", lesson:"music-lesson.mp3", flight:"music-flight.mp3", malbonte:"music-malbonte.mp3", finalReveal:"music-final-reveal.mp3" };
   const stateApi = window.HeavenState;
   const music = new Audio();
-  music.loop = true; music.preload = "metadata";
+  music.loop = true; music.preload = "none";
   let track = initialTrack, unlocked = false, audioContext = null, duck = 1, closeTimer = 0;
 
   const style = document.createElement("style");
@@ -22,7 +22,7 @@
   const settings = () => stateApi?.get().settings || {musicEnabled:true,musicVolume:.55,sfxEnabled:true,sfxVolume:.7};
   const save = (patch) => stateApi?.update((state) => Object.assign(state.settings, patch), "audio");
   function updateUi(){const s=settings(), mv=Math.round(s.musicVolume*100), sv=Math.round((s.sfxVolume??.7)*100);musicRange.value=mv;sfxRange.value=sv;find("[data-music-value]").textContent=`${mv}%`;find("[data-sfx-value]").textContent=`${sv}%`;musicMute.textContent=s.musicEnabled?"Выключить музыку":"Включить музыку";sfxMute.textContent=s.sfxEnabled?"Выключить звуки":"Включить звуки";button.textContent=s.musicEnabled&&mv?"♫":"♪";music.volume=s.musicEnabled?s.musicVolume*duck:0}
-  function setTrack(next,{play=true}={}){if(!files[next])return;track=next;const src=new URL(`${root}${files[track]}`,location.href).href;if(music.src!==src){music.src=src;music.load()}if(play&&unlocked&&settings().musicEnabled)music.play().catch(()=>{})}
+  function setTrack(next,{play=true}={}){if(!files[next])return;track=next;if(!unlocked)return;const src=new URL(`${root}${files[track]}`,location.href).href;if(music.src!==src){music.src=src;music.load()}if(play&&settings().musicEnabled)music.play().catch(()=>{})}
   function unlock(){if(!unlocked){unlocked=true;audioContext=new(window.AudioContext||window.webkitAudioContext)();setTrack(track,{play:true})}audioContext?.resume?.()}
   function tone(f,d=.07,g=.04,t=0,w="sine"){if(!audioContext)return;const n=audioContext.currentTime+t,o=audioContext.createOscillator(),v=audioContext.createGain();o.type=w;o.frequency.value=f;v.gain.setValueAtTime(.0001,n);v.gain.exponentialRampToValueAtTime(Math.max(.0001,g),n+.008);v.gain.exponentialRampToValueAtTime(.0001,n+d);o.connect(v).connect(audioContext.destination);o.start(n);o.stop(n+d+.02)}
   function playSfx(kind="click"){const s=settings();if(!s.sfxEnabled||!s.sfxVolume)return;unlock();const l=s.sfxVolume*.075,sequences={click:[[520,.045,.38,0,"sine"],[760,.035,.18,.018,"sine"]],dialogue:[[410,.035,.18,0,"sine"]],correct:[[530,.08,.5,0],[790,.11,.5,.055]],wrong:[[220,.11,.68,0,"sawtooth"],[145,.14,.5,.07,"triangle"]],angel:[[620,.1,.45,0],[880,.14,.5,.07]],demon:[[230,.13,.5,0,"triangle"],[175,.18,.42,.06,"sawtooth"]],achievement:[[520,.14,.42,0],[690,.14,.45,.1],[920,.26,.6,.2]],impact:[[95,.13,.9,0,"sawtooth"],[180,.09,.5,.02,"square"]],defeat:[[260,.1,.6,0,"sawtooth"],[180,.15,.65,.08,"triangle"],[95,.22,.55,.17,"sawtooth"]],combo:[[440,.08,.5,0,"square"],[660,.11,.52,.07],[1040,.23,.7,.15]]};(sequences[kind]||sequences.click).forEach(([f,d,g,t,w])=>tone(f,d,l*g,t,w))}

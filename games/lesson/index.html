@@ -7,6 +7,9 @@
   <meta name="description" content="Гардероб Вики — учебная игра по русскому языку." />
   <title>Гардероб Вики</title>
   <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="../../shared/loading-screen.css" />
+  <script src="../../shared/asset-loader.js" defer></script>
+  <script src="asset-manifest.js" defer></script>
   <script src="../../shared/state.js" defer></script>
   <script src="../../shared/bridge.js" data-game="lesson" data-hub="../../index.html" defer></script>
   <script src="app.js" defer></script>
@@ -15,7 +18,11 @@
 <body>
   <noscript><div class="noscript">Для запуска игры необходимо включить JavaScript.</div></noscript>
   <main id="app" class="app-shell">
-    <section id="screen-start" class="screen screen--start is-active" aria-labelledby="game-title">
+    <section id="lesson-loading" class="loading-screen screen--active lesson-loading" aria-live="polite" aria-busy="true">
+      <div><div class="loading-orbit" aria-hidden="true"><span></span><span></span><span></span></div><p id="lesson-loading-text">Собираем энергию…</p><button id="lesson-loading-retry" class="ornate-button" type="button" hidden>Повторить загрузку</button></div>
+    </section>
+
+    <section id="screen-start" class="screen screen--start" aria-labelledby="game-title" hidden>
       <div class="screen__veil screen__veil--start"></div>
       <div class="start-card">
         <p class="eyebrow">Учебное испытание</p>
@@ -29,11 +36,11 @@
     <section id="screen-main" class="screen screen--hall" aria-labelledby="hall-title" hidden>
       <div class="screen__veil screen__veil--hall"></div>
       <header class="topbar">
-        <button class="brand-mark" type="button" data-action="home" aria-label="На главный экран"><img class="crystal-icon crystal-icon--brand" src="assets/ui/crystal-gem-alpha-v1.png" alt="" /><span>Гардероб</span></button>
-        <div class="topbar__actions"><div class="crystal-counter" aria-label="Кристаллы"><img class="crystal-icon" src="assets/ui/crystal-gem-alpha-v1.png" alt="" /><span id="crystal-count">0</span></div><button id="sound-toggle" class="icon-button" type="button" data-action="toggle-sound" aria-label="Выключить звук" aria-pressed="true"><span aria-hidden="true">♪</span></button></div>
+        <button class="brand-mark" type="button" data-action="home" aria-label="На главный экран"><img class="crystal-icon crystal-icon--brand" data-asset-src="assets/ui/crystal-gem-alpha-v1.png" alt="" /><span>Гардероб</span></button>
+        <div class="topbar__actions"><div class="crystal-counter" aria-label="Кристаллы"><img class="crystal-icon" data-asset-src="assets/ui/crystal-gem-alpha-v1.png" alt="" /><span id="crystal-count">0</span></div><button id="sound-toggle" class="icon-button" type="button" data-action="toggle-sound" aria-label="Выключить звук" aria-pressed="true"><span aria-hidden="true">♪</span></button></div>
       </header>
       <div class="hall-layout">
-        <figure class="viki-figure" aria-label="Выбранный образ Вики"><span class="viki-stack viki-stack--main"><img id="main-viki-base" class="viki-stack__layer viki-stack__base" src="assets/characters/viki/viki-base-look-approved-v3.png" alt="Вики" /><img id="main-viki-wings" class="viki-stack__layer viki-stack__wings" alt="" /><img id="main-viki-look" class="viki-stack__layer viki-stack__look" alt="" /></span></figure>
+        <figure class="viki-figure" aria-label="Выбранный образ Вики"><span class="viki-stack viki-stack--main"><img id="main-viki-base" class="viki-stack__layer viki-stack__base" alt="Вики" /><img id="main-viki-wings" class="viki-stack__layer viki-stack__wings" alt="" /><img id="main-viki-look" class="viki-stack__layer viki-stack__look" alt="" /></span></figure>
         <section class="glass-panel main-menu" aria-labelledby="hall-title">
           <p class="eyebrow">Школа ангелов и демонов</p><h2 id="hall-title">Испытание Вики</h2>
           <p class="main-menu__copy">Пройди три учебных раунда, заработай кристаллы и открой гардероб.</p>
@@ -45,9 +52,9 @@
 
     <section id="screen-wardrobe" class="screen screen--wardrobe" aria-labelledby="wardrobe-title" hidden>
       <div class="screen__veil screen__veil--wardrobe"></div>
-      <header class="topbar"><button class="back-button" type="button" data-action="go-main"><span aria-hidden="true">←</span><span>В холл</span></button><div class="crystal-counter" aria-label="Кристаллы"><img class="crystal-icon" src="assets/ui/crystal-gem-alpha-v1.png" alt="" /><span data-crystal-mirror>0</span></div></header>
+      <header class="topbar"><button class="back-button" type="button" data-action="go-main"><span aria-hidden="true">←</span><span>В холл</span></button><div class="crystal-counter" aria-label="Кристаллы"><img class="crystal-icon" data-asset-src="assets/ui/crystal-gem-alpha-v1.png" alt="" /><span data-crystal-mirror>0</span></div></header>
       <div class="wardrobe-layout">
-        <figure class="wardrobe-stage" aria-live="polite"><span class="wardrobe-stage__glow" aria-hidden="true"></span><span class="viki-stack viki-stack--wardrobe"><img id="wardrobe-viki-base" class="viki-stack__layer viki-stack__base" src="assets/characters/viki/viki-base-look-approved-v3.png" alt="Вики" /><img id="wardrobe-viki-wings" class="viki-stack__layer viki-stack__wings" alt="" /><img id="wardrobe-viki-look" class="viki-stack__layer viki-stack__look" alt="" /></span><figcaption id="wardrobe-caption"></figcaption></figure>
+        <figure class="wardrobe-stage" aria-live="polite"><span class="wardrobe-stage__glow" aria-hidden="true"></span><span class="viki-stack viki-stack--wardrobe"><img id="wardrobe-viki-base" class="viki-stack__layer viki-stack__base" alt="Вики" /><img id="wardrobe-viki-wings" class="viki-stack__layer viki-stack__wings" alt="" /><img id="wardrobe-viki-look" class="viki-stack__layer viki-stack__look" alt="" /></span><figcaption id="wardrobe-caption"></figcaption></figure>
         <section class="glass-panel wardrobe-panel" aria-labelledby="wardrobe-title">
           <p class="eyebrow">Комната Вики</p><h2 id="wardrobe-title">Гардероб</h2><p class="wardrobe-panel__copy">Открывай образы за кристаллы и сочетай их с отдельными крыльями.</p>
           <div class="wardrobe-tabs" role="tablist" aria-label="Категории гардероба"><button id="tab-looks" type="button" role="tab" aria-selected="true" aria-controls="wardrobe-items" data-wardrobe-tab="looks">Образы <span>5</span></button><button id="tab-wings" type="button" role="tab" aria-selected="false" aria-controls="wardrobe-items" data-wardrobe-tab="wings">Крылья <span>5</span></button></div>
@@ -59,22 +66,22 @@
 
     <section id="screen-intro" class="screen screen--entrance" aria-labelledby="intro-title" hidden>
       <div class="screen__veil screen__veil--entrance"></div>
-      <header class="topbar"><button class="back-button" type="button" data-action="go-main"><span aria-hidden="true">←</span><span>В холл</span></button><div class="crystal-counter" aria-label="Кристаллы"><img class="crystal-icon" src="assets/ui/crystal-gem-alpha-v1.png" alt="" /><span data-crystal-mirror>0</span></div></header>
+      <header class="topbar"><button class="back-button" type="button" data-action="go-main"><span aria-hidden="true">←</span><span>В холл</span></button><div class="crystal-counter" aria-label="Кристаллы"><img class="crystal-icon" data-asset-src="assets/ui/crystal-gem-alpha-v1.png" alt="" /><span data-crystal-mirror>0</span></div></header>
       <div class="centered-panel-wrap"><section class="glass-panel intro-panel"><p class="eyebrow">Первое испытание</p><h2 id="intro-title">Урок в Школе Небес</h2><p>Пройди три учебных модуля по пять карточек и заверши итоговую работу.</p><ol id="journey-map" class="journey-map" aria-label="Путь испытания"><li data-route-step="0"><span class="journey-map__node">I</span><small>Кабинет корней</small></li><li data-route-step="1"><span class="journey-map__node">II</span><small>Зал словарных тайн</small></li><li data-route-step="2"><span class="journey-map__node">III</span><small>Небесный практикум</small></li><li data-route-step="3"><span class="journey-map__node journey-map__node--gate">✦</span><small>Итоговая работа</small></li></ol><button class="ornate-button ornate-button--primary" type="button" data-action="open-classroom">Начать урок</button></section></div>
     </section>
 
     <section id="screen-classroom" class="screen screen--classroom" aria-labelledby="classroom-title" hidden>
       <div class="screen__veil screen__veil--classroom"></div>
-      <header class="topbar"><button class="back-button" type="button" data-action="go-main"><span aria-hidden="true">←</span><span>В холл</span></button><div class="topbar__actions"><div class="crystal-counter crystal-counter--reward" aria-label="Кристаллы"><img class="crystal-icon" src="assets/ui/crystal-gem-alpha-v1.png" alt="" /><span data-crystal-mirror>0</span><span id="crystal-reward" class="crystal-reward" aria-live="polite"></span></div><div class="progress-pill" aria-label="Прогресс испытания"><span id="round-label">Раунд 1</span><strong id="question-progress">1 из 15</strong></div></div></header>
+      <header class="topbar"><button class="back-button" type="button" data-action="go-main"><span aria-hidden="true">←</span><span>В холл</span></button><div class="topbar__actions"><div class="crystal-counter crystal-counter--reward" aria-label="Кристаллы"><img class="crystal-icon" data-asset-src="assets/ui/crystal-gem-alpha-v1.png" alt="" /><span data-crystal-mirror>0</span><span id="crystal-reward" class="crystal-reward" aria-live="polite"></span></div><div class="progress-pill" aria-label="Прогресс испытания"><span id="round-label">Раунд 1</span><strong id="question-progress">1 из 15</strong></div></div></header>
       <div class="lesson-layout">
-        <figure class="viki-figure viki-figure--lesson" aria-label="Текущий образ Вики"><span class="viki-stack viki-stack--lesson"><img id="lesson-viki-base" class="viki-stack__layer viki-stack__base" src="assets/characters/viki/viki-base-look-approved-v3.png" alt="Вики" /><img id="lesson-viki-wings" class="viki-stack__layer viki-stack__wings" alt="" /><img id="lesson-viki-look" class="viki-stack__layer viki-stack__look" alt="" /></span></figure>
+        <figure class="viki-figure viki-figure--lesson" aria-label="Текущий образ Вики"><span class="viki-stack viki-stack--lesson"><img id="lesson-viki-base" class="viki-stack__layer viki-stack__base" alt="Вики" /><img id="lesson-viki-wings" class="viki-stack__layer viki-stack__wings" alt="" /><img id="lesson-viki-look" class="viki-stack__layer viki-stack__look" alt="" /></span></figure>
         <section class="glass-panel task-card" aria-labelledby="classroom-title"><div class="task-card__topline"><p class="eyebrow">Учебная карточка</p><div class="task-card__status"><div id="combo-badge" class="combo-badge" aria-live="polite" hidden><span>✦</span><strong>Серия ×2</strong></div><div id="mini-crystals" class="mini-crystals" aria-hidden="true"><span class="is-current">◆</span><span>◆</span><span>◆</span><span>◆</span><span>◆</span></div></div></div><div id="route-mini" class="route-mini" aria-label="Путь по башням"><span data-mini-route="0">I</span><i></i><span data-mini-route="1">II</span><i></i><span data-mini-route="2">III</span><i></i><span data-mini-route="3">✦</span></div><h2 id="classroom-title">Выбери подходящую букву</h2><p class="word-task"><span id="word-before">Избирательная к</span><span id="letter-gap" class="letter-gap">_</span><span id="word-after">мпания</span></p><div id="answer-buttons" class="answer-buttons" aria-label="Варианты ответа"></div><div id="answer-feedback" class="answer-feedback" aria-live="polite"></div><button id="finish-demo" class="ornate-button ornate-button--primary" type="button" data-action="finish-demo" aria-hidden="true" disabled>Следующее задание</button></section>
       </div>
     </section>
 
     <section id="screen-final" class="screen screen--final" aria-labelledby="final-title" hidden>
       <div class="screen__veil screen__veil--final"></div>
-      <header class="topbar"><button class="back-button" type="button" data-action="go-main"><span aria-hidden="true">←</span><span>В холл</span></button><div class="topbar__actions"><div class="crystal-counter crystal-counter--reward" aria-label="Кристаллы"><img class="crystal-icon" src="assets/ui/crystal-gem-alpha-v1.png" alt="" /><span data-crystal-mirror>0</span><span id="final-crystal-reward" class="crystal-reward" aria-live="polite"></span></div><div class="progress-pill"><span>Итоговое задание</span></div></div></header>
+      <header class="topbar"><button class="back-button" type="button" data-action="go-main"><span aria-hidden="true">←</span><span>В холл</span></button><div class="topbar__actions"><div class="crystal-counter crystal-counter--reward" aria-label="Кристаллы"><img class="crystal-icon" data-asset-src="assets/ui/crystal-gem-alpha-v1.png" alt="" /><span data-crystal-mirror>0</span><span id="final-crystal-reward" class="crystal-reward" aria-live="polite"></span></div><div class="progress-pill"><span>Итоговое задание</span></div></div></header>
       <div class="final-layout"><section class="glass-panel final-panel"><div class="final-panel__heading"><div><p class="eyebrow">Формат ЕГЭ</p><h2 id="final-title">Итоговое испытание</h2></div><p>Вставь буквы и отметь ряды, где во всех трёх словах пропущена одна и та же буква.</p></div><div id="final-rows" class="final-rows"></div><div id="final-feedback" class="final-feedback" aria-live="polite"></div><button id="check-final" class="ornate-button ornate-button--primary" type="button" data-action="check-final" disabled>Проверить</button><button id="finish-final" class="ornate-button ornate-button--primary" type="button" data-action="finish-final" aria-hidden="true" disabled>Завершить испытание</button></section></div>
     </section>
 
@@ -85,7 +92,7 @@
     </section>
   </main>
 
-  <dialog id="purchase-dialog" class="purchase-dialog" aria-labelledby="purchase-name"><form method="dialog" class="purchase-dialog__card"><img id="purchase-preview" class="purchase-dialog__preview" alt="" /><p class="eyebrow">Подтверждение покупки</p><h2 id="purchase-name">Новый предмет</h2><p class="purchase-dialog__copy">Добавить этот предмет в гардероб?</p><div class="purchase-dialog__price" aria-label="Стоимость"><img class="crystal-icon" src="assets/ui/crystal-gem-alpha-v1.png" alt="" /><strong id="purchase-price">0</strong></div><div class="purchase-dialog__actions"><button class="ornate-button" type="button" data-action="cancel-purchase">Отмена</button><button class="ornate-button ornate-button--primary" type="button" data-action="confirm-purchase">Купить</button></div></form></dialog>
+  <dialog id="purchase-dialog" class="purchase-dialog" aria-labelledby="purchase-name"><form method="dialog" class="purchase-dialog__card"><img id="purchase-preview" class="purchase-dialog__preview" alt="" /><p class="eyebrow">Подтверждение покупки</p><h2 id="purchase-name">Новый предмет</h2><p class="purchase-dialog__copy">Добавить этот предмет в гардероб?</p><div class="purchase-dialog__price" aria-label="Стоимость"><img class="crystal-icon" data-asset-src="assets/ui/crystal-gem-alpha-v1.png" alt="" /><strong id="purchase-price">0</strong></div><div class="purchase-dialog__actions"><button class="ornate-button" type="button" data-action="cancel-purchase">Отмена</button><button class="ornate-button ornate-button--primary" type="button" data-action="confirm-purchase">Купить</button></div></form></dialog>
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 </body>
 </html>

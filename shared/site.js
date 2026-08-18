@@ -119,8 +119,28 @@
     }, 5000);
   }
 
-  function setScreen(name) {
-    if (!screens.has(name)) return;
+  function loadDeferredImages(root) {
+    const images = $$("img[data-deferred-src]", root);
+    return Promise.all(images.map((image) => new Promise((resolve) => {
+      const src = image.dataset.deferredSrc;
+      if (!src) { resolve(); return; }
+      let settled = false;
+      const finish = () => {
+        if (settled) return;
+        settled = true;
+        image.removeEventListener("load", finish);
+        image.removeEventListener("error", finish);
+        delete image.dataset.deferredSrc;
+        resolve();
+      };
+      image.addEventListener("load", finish);
+      image.addEventListener("error", finish);
+      image.src = src;
+      if (image.complete) finish();
+    })));
+  }
+
+  function activateScreen(name) {
     screens.forEach((screen, key) => {
       const active = key === name;
       screen.hidden = !active;
@@ -134,6 +154,21 @@
     if (name === "achievements") renderAchievements();
     if (name === "errors") renderErrors();
     if (name === "fate") renderFate();
+    return true;
+  }
+
+  let screenRequestId = 0;
+  function setScreen(name) {
+    if (!screens.has(name)) return Promise.resolve(false);
+    const requestId = ++screenRequestId;
+    const screen = screens.get(name);
+    if (!screen.querySelector("img[data-deferred-src]")) {
+      return Promise.resolve(activateScreen(name));
+    }
+    return loadDeferredImages(screen).then(() => {
+      if (requestId !== screenRequestId) return false;
+      return activateScreen(name);
+    });
   }
 
   function updateWallets() {
@@ -247,7 +282,7 @@
     }));
   }
 
-  function selectWardrobeItem(id) {
+  async function selectWardrobeItem(id) {
     const state = stateApi.get();
     const item = renderer.find(wardrobeTab, id);
     if (!item) return;
@@ -265,6 +300,7 @@
     $("#purchase-preview").src = item.src;
     $("#purchase-name").textContent = item.name;
     $("#purchase-price").textContent = String(item.price);
+    await loadDeferredImages(purchaseDialog);
     purchaseDialog.showModal();
   }
 
@@ -495,7 +531,7 @@
     }[path];
   }
 
-  function startFinal() {
+  async function startFinal() {
     const state = stateApi.get();
     if (!state.story.path || state.story.choiceCount !== 7) { showToast("Финал откроется после семи решений."); return; }
     finalRuntime = { phase: "common", index: 0, path: state.story.path, lines: finalDialogue.common };
@@ -505,8 +541,7 @@
     $("#final-title-card").hidden = true;
     $("#final-dialogue").hidden = false;
     window.HeavenAudio?.playMusic("finalReveal");
-    setScreen("final");
-    renderFinalLine();
+    if (await setScreen("final")) renderFinalLine();
   }
 
   function renderFinalLine() {

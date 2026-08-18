@@ -206,6 +206,32 @@
   let toastTimer = 0;
   let soundEnabled = localStorage.getItem(STORAGE.sound) !== "off";
   let audioContext = null;
+  let warmingBundle = null;
+
+  const loadingScreen = window.HeavenAssetLoader.createLoadingScreen({
+    element: screens.loading,
+    textElement: elements.loadingText,
+    show: () => showScreen("loading"),
+    defaultText: "Собираем энергию…",
+  });
+  const assetLoader = window.HeavenAssetLoader.create({
+    bundles: window.MALBONTE_ASSET_BUNDLES,
+    screen: loadingScreen,
+  });
+
+  async function ensureBundle(name) {
+    await assetLoader.ensure(name, { message: "Собираем энергию…" });
+    if (warmingBundle === name) warmingBundle = null;
+  }
+
+  function warmNextBundle(name) {
+    if (!name || assetLoader.isReady(name)) return;
+    if (warmingBundle && warmingBundle !== name) return;
+    warmingBundle = name;
+    assetLoader.warm(name).finally(() => {
+      if (warmingBundle === name) warmingBundle = null;
+    });
+  }
 
   function showScreen(name) {
     Object.entries(screens).forEach(([key, screen]) => screen.classList.toggle("screen--active", key === name));
@@ -284,7 +310,7 @@
     };
   }
 
-  function startGame() {
+  async function startGame() {
     ensureAudio();
     tone("start");
     pendingResolution = null;
@@ -295,7 +321,10 @@
     hideExplanation();
     state = createRunState();
     setWallet(state.wallet);
+    await ensureBundle("intro");
+    assetLoader.hydrate(screens.dialogue);
     showDialogue(DIALOGUES.intro, "Перед испытанием", false, () => beginStage(0));
+    warmNextBundle("stage-1");
   }
 
   function showDialogue(lines, chapter, finalScene, onComplete) {
@@ -347,11 +376,18 @@
       tone("victory");
       await wait(1450);
     }
-    elements.dialogueNext.disabled = false;
-    callback?.();
+    try {
+      await callback?.();
+    } catch (error) {
+      console.error(error);
+    } finally {
+      elements.dialogueNext.disabled = false;
+    }
   }
 
-  function beginStage(stageIndex) {
+  async function beginStage(stageIndex) {
+    await ensureBundle(`stage-${stageIndex + 1}`);
+    assetLoader.hydrate(screens.battle);
     state.reviewMode = false;
     state.stageIndex = stageIndex;
     state.questionIndex = 0;
@@ -379,6 +415,7 @@
     window.setTimeout(() => screens.battle.classList.remove("is-stage-entering"), 1050);
     tone("stage");
     renderQuestion();
+    if (stageIndex < CONFIG.stages.length - 1) warmNextBundle(`stage-${stageIndex + 2}`);
   }
 
   function currentQuestion() {
@@ -579,7 +616,7 @@
       if (nextStage === 2) {
         await showFinalTransition();
       }
-      beginStage(nextStage);
+      await beginStage(nextStage);
     });
   }
 
@@ -731,6 +768,7 @@
     elements.rewardStat.textContent = String(state.earned);
     elements.replayButton.textContent = won ? "Пройти ещё раз" : "Попробовать снова";
     renderMistakeList();
+    assetLoader.hydrate(screens.results);
     showScreen("results");
     tone(won ? "victory" : "defeat");
   }
@@ -902,11 +940,11 @@
   }
 
   function bindEvents() {
-    elements.startButton.addEventListener("click", startGame);
+    elements.startButton.addEventListener("click", () => { startGame().catch(console.error); });
     elements.startHomeButton.addEventListener("click", returnToMainHub);
     elements.dialogueNext.addEventListener("click", advanceDialogue);
     elements.reviewButton.addEventListener("click", startReview);
-    elements.replayButton.addEventListener("click", startGame);
+    elements.replayButton.addEventListener("click", () => { startGame().catch(console.error); });
     elements.homeButton.addEventListener("click", returnToMainHub);
     elements.explanationContinue.addEventListener("click", continueAfterExplanation);
     elements.reviewBattleExit.addEventListener("click", exitReviewBattle);
@@ -932,18 +970,6 @@
     });
   }
 
-  async function preloadImages() {
-    const paths = [...new Set(Object.values(ASSETS).flatMap((value) => (
-      typeof value === "string" ? [value] : Object.values(value)
-    )))];
-    await Promise.allSettled(paths.map((path) => new Promise((resolve, reject) => {
-      const image = new Image();
-      image.onload = resolve;
-      image.onerror = reject;
-      image.src = path;
-    })));
-  }
-
   async function boot() {
     try {
       bank = Array.isArray(window.GAME3_QUESTION_BANK) ? window.GAME3_QUESTION_BANK : [];
@@ -954,8 +980,10 @@
       bindEvents();
       elements.soundButton.setAttribute("aria-pressed", String(soundEnabled));
       elements.soundButton.textContent = soundEnabled ? "♪" : "×";
-      await preloadImages();
+      if (!window.HeavenAssetLoader || !window.MALBONTE_ASSET_BUNDLES) throw new Error("Загрузчик ресурсов не подключён");
+      await ensureBundle("start");
       showScreen("start");
+      warmNextBundle("intro");
     } catch (error) {
       console.error(error);
       elements.loadingText.textContent = `Не удалось запустить игру: ${error.message}`;

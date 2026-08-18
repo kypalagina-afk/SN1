@@ -37,7 +37,7 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
 }
 
 .screen--start {
-  background: #18376f url("../assets/start-screen-ornate-v1.png") center / cover no-repeat;
+  background: #18376f;
 }
 
 .screen--start, .screen--end { display: grid; place-items: center; padding: 24px; overflow: auto; }
@@ -243,9 +243,9 @@ h2 { margin: 3px 0 10px; color: var(--gold-bright); font-size: clamp(38px, 6vw, 
 }
 .feedback-card {
   color: #172650;
-  background: #a9c4f0 url("../assets/dialog-panel-airy-v2.png") center / 100% 100% no-repeat;
+  background: #a9c4f0;
 }
-.end-card { background: #071329 url("../assets/dialog-panel-ornate-v1.png") center / 108% 108% no-repeat; }
+.end-card { background: #071329; }
 .feedback-card::before, .feedback-card::after, .end-card::before, .end-card::after { display: none; }
 .feedback-card .eyebrow { color: #58437f; text-shadow: 0 1px 8px rgba(255,255,255,.85); }
 .feedback-card h2 { color: #172650; font-size: clamp(36px, 4.8vw, 56px); text-shadow: 0 1px #fff, 0 0 16px rgba(255,255,255,.72); }
@@ -286,7 +286,7 @@ h2 { margin: 3px 0 10px; color: var(--gold-bright); font-size: clamp(38px, 6vw, 
 .pause-card {
   width: min(700px, 94vw); min-height: min(470px, 78vh); padding: clamp(92px, 12vh, 118px) clamp(88px, 10vw, 125px) clamp(66px, 9vh, 90px);
   display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
-  color: #172650; border: 0; border-radius: 26px; background: #a9c4f0 url("../assets/dialog-panel-airy-v2.png") center / 100% 100% no-repeat;
+  color: #172650; border: 0; border-radius: 26px; background: #a9c4f0;
   box-shadow: 0 22px 70px rgba(4,12,34,.36); overflow: hidden;
 }
 .pause-card .eyebrow { color: #58437f; }

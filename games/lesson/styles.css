@@ -88,9 +88,23 @@ a:focus-visible {
 }
 
 .screen[hidden] {
-  display: block;
+  display: none;
   pointer-events: none;
   visibility: hidden;
+}
+
+.lesson-loading {
+  position: fixed;
+  z-index: 200;
+  inset: 0;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100svh;
+}
+
+.lesson-loading .ornate-button {
+  min-width: 220px;
+  margin: 18px auto 0;
 }
 
 .screen.is-active {

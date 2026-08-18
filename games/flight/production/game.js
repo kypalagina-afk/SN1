@@ -229,6 +229,11 @@
     ui.stage.classList.remove("is-paused");
     $("#pause-overlay").hidden = true;
     ui.portal.className = "portal";
+    const portalImage = ui.portal.querySelector("img[data-src]");
+    if (portalImage) {
+      portalImage.src = portalImage.dataset.src;
+      portalImage.removeAttribute("data-src");
+    }
     ui.cloudLayer.innerHTML = "";
     hideFeedbackOverlay();
     showScreen("game");
